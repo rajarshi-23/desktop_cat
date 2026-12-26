@@ -1,0 +1,38 @@
+# Desktop Cat roadmap
+
+Check each item after verification. The first milestone stays open until the owner approves the sprite.
+
+## M1 | Finalize the standing cat (in progress)
+
+- [x] Compare desktop sizes and choose a native 96 x 96 canvas.
+- [x] Implement the standing profile, softer eye, raised neck and curved coat patches.
+- [x] Support both directions, independent eye colors, compatible tails and PNG export.
+- [x] Verify 750 configurations in both directions and test export.
+- [ ] Review at 1x against light and dark backgrounds. Refine the silhouette, expression and coat edges guided by owner feedback.
+- [ ] Obtain explicit owner approval and record the approved preview and commit.
+
+## M2 | Motion
+
+- [ ] Build a frame preview and a walk cycle with grounded paws.
+- [ ] Add sit, stand, blink and tail movement. Check coat continuity in both directions.
+
+## M3 | Windows companion
+
+- [ ] Build a transparent corner window with a bell above the taskbar. Test click-through gaps, focus and display scaling.
+- [ ] Connect summon, walk in, sit, leave and resummon states. Provide an exit control.
+
+## M4 | Bonding and moods
+
+- [ ] Detect petting strokes and show relaxed reactions and hearts.
+- [ ] Add happiness gain, inactivity decay, boredom, a grace period and departure. Test transitions with a controllable clock.
+
+## M5 | Care and idle behaviour
+
+- [ ] Add brushing and feeding with cooldowns and reaction animations.
+- [ ] Add curling up, sleeping and waking. Consider belly rubs and play.
+
+## M6 | Preferences and release
+
+- [ ] Save the cat profile locally and add tray controls, monitor selection and optional startup.
+- [ ] Measure idle resource use and verify fullscreen behaviour.
+- [ ] Package a Windows executable and test on a clean machine.
