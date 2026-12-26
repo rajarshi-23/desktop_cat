@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+references/
+reference_cat.png
+*.mp4
+*.zip
+build/
+dist/
+desktop_cat/data/*.json
