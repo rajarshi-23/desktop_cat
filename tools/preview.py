@@ -30,18 +30,23 @@ def idle_sheet(coat, eye):
     return sheet
 
 
-def white_sitting_preview():
-    board = Image.new('RGB', (1152, 400), 'white')
-    for i, facing in enumerate(('Front', 'Right', 'Left', 'Back')):
-        cat = render('White', 'Blue', pose='Sitting', facing=facing)
-        board.paste(cat, (288 * i + 96, 4), cat)
-        tile = cat.resize((288, 288), Image.Resampling.NEAREST)
-        board.paste(tile, (288 * i, 106), tile)
-    board.save('previews/sitting_white.png')
+def white_sitting_preview(filename, rows):
+    board = Image.new('RGB', (1152, 400 * len(rows)), 'white')
+    for row, (coat, eye, style) in enumerate(rows):
+        y = row * 400
+        for i, facing in enumerate(('Front', 'Right', 'Left', 'Back')):
+            cat = render(coat, eye, pose='Sitting', facing=facing, style=style)
+            board.paste(cat, (288 * i + 96, y + 4), cat)
+            tile = cat.resize((288, 288), Image.Resampling.NEAREST)
+            board.paste(tile, (288 * i, y + 106), tile)
+    board.save('previews/' + filename)
 
 
 if __name__ == '__main__':
-    white_sitting_preview()
+    white_sitting_preview('sitting_white.png', [('White', 'Blue', 1)])
+    for style, name in ((1, 'classic'), (2, 'spotted')):
+        white_sitting_preview(f'sitting_{name}_white.png',
+                              [('Black and white', 'Copper', style), ('Calico', 'Hazel', style)])
     for pose in ('Standing', 'Sitting'):
         preview(pose)
     board = Image.new('RGB', (448, 448), '#accbc9')

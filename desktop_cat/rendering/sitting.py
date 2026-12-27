@@ -77,10 +77,12 @@ def seated(coat, eye, tail, style):
     if coat in ('Calico', 'Black and white'):
         other = 'Brown' if coat == 'Calico' else 'Black'
         if style == 1:
-            body_marks = [(other, [(24, 31, 51, 67)]), ('Black', [(12, 49, 43, 77)])]
+            # Carry the back patch into the small gap below the nape tuft.
+            body_marks = [(other, [(24, 31, 51, 67), (44, 32, 46, 34)]),
+                          ('Black', [(12, 49, 43, 77)])]
         else:
             body_marks = [('Black', [(28, 33, 49, 55)]), (other, [(17, 58, 39, 76), (42, 53, 53, 65)])]
     curled_tail(dst, tails(coat)[tail])
-    torso(dst, SEATED_WHITE if coat == 'White' else base, striped, body_marks)
+    torso(dst, SEATED_WHITE if base == 'White' else base, striped, body_marks)
     profile_head(dst, base, coat, style, eye, -10, 1)
     return dst

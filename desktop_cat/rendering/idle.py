@@ -185,7 +185,8 @@ def straight_body(dst, base, striped, patches, sitting, back):
         if not sitting:
             d.rectangle((46, 70, 50, 87), 0)
         legs(d, sitting, back, striped)
-    if base == SEATED_WHITE:
+    # The rear crease crosses the colored patches on multicolor coats.
+    if base == SEATED_WHITE and not (back and patches):
         for sign in (-1, 1):
             if back:
                 crease = [(19, 64), (16, 60), (13, 58)]
@@ -211,7 +212,7 @@ def straight_view(coat, left, right, tail, style, sitting, back):
     # Place the shoulders in front of the nape only in the rear standing view.
     if back and not sitting:
         dst.alpha_composite(head, (0, 8))
-    body_color = SEATED_WHITE if sitting and coat == 'White' else base
+    body_color = SEATED_WHITE if sitting and base == 'White' else base
     straight_body(dst, body_color, striped, body_marks, sitting, back)
     if not back or sitting:
         dst.alpha_composite(head, (0, 0 if sitting else 13))

@@ -80,6 +80,13 @@ class SpriteTests(unittest.TestCase):
             sprite = render(coat)
             self.assertEqual(sprite.getpixel((54, 30)), sprite.getpixel((55, 30)), coat)
 
+    def test_classic_seated_back_matches_nape(self):
+        for coat in ("Black and white", "Calico"):
+            for facing, x in (("Right", 45), ("Left", 50)):
+                with self.subTest(coat=coat, facing=facing):
+                    cat = render(coat, pose="Sitting", facing=facing)
+                    self.assertEqual(cat.getpixel((x, 33)), cat.getpixel((x, 34)))
+
     def test_invalid_tail(self):
         with self.assertRaises(ValueError):
             render("Ginger", tail="Black solid")
