@@ -1,7 +1,7 @@
 """Front and rear views for the two static idle poses."""
 from functools import lru_cache
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from .sitting import curled_tail
 from .sprite_generator import coats, layer, outline, paint, relaxed_eye, tail_curve, tails
@@ -82,6 +82,73 @@ def straight_head(base, striped, patches, left, right, back):
     return dst
 
 
+def legs(d, sitting, back, striped):
+    # Draw one side of the stance in distances from the chest centre.
+    for side in (-1, 1):
+        def path(*points):
+            return [(48 + side * x, y) for x, y in points]
+
+        if back:
+            # Broad thigh, angled hock, narrow heel.
+            shadow = [(4, 55), (17, 49), (19, 60), (14, 72),
+                      (15, 83), (5, 84), (7, 71), (3, 65)]
+            fur = [(5, 51), (16, 50), (17, 60), (12, 72),
+                   (13, 82), (7, 82), (9, 70), (5, 64)]
+            light = [(15, 56), (14, 62), (11, 69)]
+            paw = 10
+        else:
+            # The wrists turn in under the chest when seated.
+            paw = 7 if sitting else 10
+            shadow = [(5, 56), (15, 52), (16, 63), (paw + 4, 75),
+                      (paw + 5, 84), (paw - 5, 84), (paw - 4, 75), (3, 65)]
+            fur = [(6, 54), (14, 52), (14, 63), (paw + 3, 75),
+                   (paw + 3, 82), (paw - 3, 82), (paw - 2, 74), (5, 64)]
+            light = [(12, 60), (12, 64), (paw + 1, 73), (paw + 1, 77)]
+        d.polygon(path(*shadow), 1)
+        d.polygon(path(*fur), 3)
+        d.line(path(*light), 4)
+        if striped:
+            d.line(path((5, 64), (9, 66), (14, 64)), 2, 2)
+        x = 48 + side * paw
+        d.rounded_rectangle((x - 6, 80, x + 6, 87), 3, 5)
+        d.ellipse((x - 4, 80, x + 4, 84), 6)
+        if not back:
+            for toe in (-2, 2):
+                d.line((x + toe, 85, x + toe, 87), 2)
+
+
+def rear_tail(dst, choice, sitting):
+    color, pattern = choice
+    if sitting:
+        curves = [[(48, 72), (43, 84), (24, 85), (16, 78)],
+                  [(16, 78), (10, 73), (10, 66), (16, 61)]]
+        rings = [(17, 73, 11, 80), (24, 77, 21, 86), (32, 76, 32, 87), (38, 74, 42, 84)]
+        tip = (6, 53, 25, 69)
+        highlight = [(14, 69), (15, 73), (19, 77), (24, 79)]
+    else:
+        curves = [[(48, 54), (56, 42), (83, 48), (85, 30)],
+                  [(85, 30), (85, 21), (82, 15), (77, 14)]]
+        rings = [(78, 28, 90, 29), (77, 34, 87, 40), (70, 38, 76, 48), (62, 40, 65, 52)]
+        tip = (64, 4, 90, 21)
+        highlight = [(82, 22), (83, 30), (81, 36), (76, 40)]
+    a = tail_curve(curves)
+    clip = a.copy()
+    d = ImageDraw.Draw(a)
+    if pattern in ('both', 'rings'):
+        for line in rings:
+            d.line(line, 2, 3)
+    d.line(highlight, 4, 2)
+    a.paste(0, mask=clip.point([255] + [0] * 255))
+    marks = [('White', [tip])] if pattern in ('both', 'tip') else []
+    # Leave the join open where the tail grows out of the rump.
+    contour = a.point([0] + [255] * 255).filter(ImageFilter.MaxFilter(5))
+    x, y = curves[0][0]
+    start = 220 if sitting else 30
+    ImageDraw.Draw(contour).pieslice((x - 11, y - 11, x + 11, y + 11), start, start + 128, 0)
+    dst.paste(outline, (0, 0, 96, 96), contour)
+    paint(dst, a, color, marks, width=0)
+
+
 def straight_body(dst, base, striped, patches, sitting, back):
     a, d = layer()
     if sitting:
@@ -90,8 +157,8 @@ def straight_body(dst, base, striped, patches, sitting, back):
         d.rounded_rectangle((29, 66, 67, 87), 8, 1)
         d.ellipse((28, 51, 68, 84), 3)
     else:
-        for x in (32, 54):
-            d.rounded_rectangle((x, 56, x + 10, 81), 4, 1)
+        for x in (31, 55):
+            d.polygon([(x, 56), (x + 10, 56), (x + 9, 81), (x + 1, 81)], 1)
             d.rounded_rectangle((x, 77, x + 10, 82), 2, 2)
     d.ellipse((31, 31, 65, 72), 1)
     d.ellipse((32, 31, 64, 69), 3)
@@ -117,16 +184,7 @@ def straight_body(dst, base, striped, patches, sitting, back):
     else:
         if not sitting:
             d.rectangle((46, 70, 50, 87), 0)
-        for x in (34, 51):
-            d.rounded_rectangle((x - 1, 56, x + 11, 86), 5, 1)
-            d.rounded_rectangle((x, 55, x + 10, 83), 5, 3)
-            d.line((x + 2, 64, x + 2, 78), 4)
-            if striped:
-                d.arc((x, 61, x + 10, 68), 10, 170, 2, 2)
-            d.rounded_rectangle((x - 1, 80, x + 11, 87), 3, 5)
-            d.ellipse((x + 1, 80, x + 9, 84), 6)
-            for toe in (3, 7):
-                d.line((x + toe, 86, x + toe, 87), 2)
+        legs(d, sitting, back, striped)
     paint(dst, a, base, patches)
 
 
@@ -137,19 +195,18 @@ def straight_view(coat, left, right, tail, style, sitting, back):
     head_marks, body_marks = markings(coat, style, back)
     dst = Image.new('RGBA', (96, 96))
     choice = tails(coat)[tail]
-    if sitting:
+    if sitting and not back:
         curled_tail(dst, choice)
-        if not back:
-            dst = dst.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        dst = dst.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     elif not back:
         raised_tail(dst, choice)
     head = straight_head(base, striped, head_marks, left, right, back)
-    # The shoulders hide the nape from behind. The tail overlaps the spine.
+    # Place the shoulders in front of the nape only in the rear standing view.
     if back and not sitting:
         dst.alpha_composite(head, (0, 8))
     straight_body(dst, base, striped, body_marks, sitting, back)
-    if back and not sitting:
-        raised_tail(dst, choice)
-    else:
+    if not back or sitting:
         dst.alpha_composite(head, (0, 0 if sitting else 13))
+    if back:
+        rear_tail(dst, choice, sitting)
     return dst

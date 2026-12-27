@@ -1,13 +1,13 @@
 # Desktop Cat | Resume here
 
 **M1 remains open on `feature/sprite-polish`. Review [eight idle views](previews/idle_views.png).**
-Each coat shows sitting above standing, ordered Front, Back, Left, Right. Check the [sitting profiles](previews/sitting_coats.png) against [standing](previews/standing_coats.png). Get owner approval before M2.
+Each coat shows sitting above standing, ordered Front, Back, Left, Right. Review [the new legs and rear tails](previews/idle_comparison.png) against `5feb0f3`. Get owner approval before M2.
 
 ## Checkpoint | 2026-12-27
 
 - The first two rows of private `references/black cat with text reference.png` inspired four static directions. Both poses share the profile head and eye design. The older three-quarter sit is in `521d24b`. Standing previews are unchanged.
 - Cat Studio exports the selected pose and direction. Preview generation also produces transparent [ginger](previews/idle_ginger.png) and [black](previews/idle_black.png) sheets, 96 px per cell.
-- Eight unit tests passed. Checked 750 configurations across both poses and all four directions with tests and a separate front/back sweep. Desktop smoke verified all eight exports. Reviewed actual size and enlarged. `git diff --check` passed.
+- Refined front wrists, standing hocks and both rear tails in [idle.py](desktop_cat/rendering/idle.py). Eight unit tests passed. Refreshed previews, reviewed at 1x and enlarged, verified both sheets against the renderer and checked side views unchanged. `git diff --check` passed. Earlier desktop smoke verified all eight exports.
 
 ## Quick start
 
