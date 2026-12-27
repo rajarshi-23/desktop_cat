@@ -155,7 +155,8 @@ def head(dst,base,coat,style,eye):
     marks=[]
     if coat in ('Black and white','Calico'):
         other='Brown' if coat=='Calico' else 'Black'
-        marks=[(other,[(51,3,74,36),(55,23,66,40)]),('Black',[(70,5,91,29),(75,19,84,33)])] if style==1 else [('Black',[(51,3,71,30)]),(other,[(75,8,92,26)])]
+        # Cover the tip of the nape tuft with the same patch as the cheek.
+        marks=[(other,[(51,3,74,36),(55,23,66,40),(53,33,56,35)]),('Black',[(70,5,91,29),(75,19,84,33)])] if style==1 else [('Black',[(51,3,71,30)]),(other,[(75,8,92,26)])]
     # Let the coat continue through the nape without a dark collar.
     paint(dst,a,base,marks)
     d=ImageDraw.Draw(dst)

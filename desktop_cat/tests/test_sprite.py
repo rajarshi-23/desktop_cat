@@ -22,6 +22,11 @@ class SpriteTests(unittest.TestCase):
                                 self.assertEqual(b.transpose(Image.Transpose.FLIP_LEFT_RIGHT),
                                                  render(coat, left, left, tail, style))
 
+    def test_classic_nape_matches_cheek(self):
+        for coat in ("Black and white", "Calico"):
+            sprite = render(coat)
+            self.assertEqual(sprite.getpixel((54, 30)), sprite.getpixel((55, 30)), coat)
+
     def test_invalid_tail(self):
         with self.assertRaises(ValueError):
             render("Ginger", tail="Black solid")
