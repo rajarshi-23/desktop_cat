@@ -4,7 +4,7 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFilter
 
 from .sitting import curled_tail
-from .sprite_generator import SEATED_WHITE, coats, layer, outline, paint, relaxed_eye, tail_curve, tails
+from .sprite_generator import SEATED_WHITE, TOE, coats, layer, outline, paint, relaxed_eye, tail_curve, tails
 
 
 def raised_tail(dst, choice):
@@ -114,7 +114,7 @@ def legs(d, sitting, back, striped):
         d.ellipse((x - 4, 80, x + 4, 84), 6)
         if not back:
             for toe in (-2, 2):
-                d.line((x + toe, 85, x + toe, 87), 2)
+                d.line((x + toe, 85, x + toe, 87), TOE)
 
 
 def rear_tail(dst, choice, sitting):

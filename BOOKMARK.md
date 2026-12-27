@@ -1,13 +1,13 @@
 # Desktop Cat | Resume here
 
 **M1 remains open on `feature/sprite-polish`. Review [eight idle views](previews/idle_views.png).**
-Review [classic](previews/sitting_classic_white.png), [spotted](previews/sitting_spotted_white.png) and [solid white](previews/sitting_white.png) seated cats on white. Black coat lightening is deferred. Get owner approval before M2.
+Review [white paw details](previews/paw_comparison.png) at 1x and enlarged on white. Black coat lightening is deferred. Get owner approval before M2.
 
-## Checkpoint | 2026-12-27
+## Checkpoint | 2026-12-28
 
 - The first two rows of private `references/black cat with text reference.png` inspired four static directions. Both poses share the profile head and eye design. The older three-quarter sit is in `521d24b`. Standing previews are unchanged.
 - Cat Studio exports the selected pose and direction. Preview generation also produces transparent [ginger](previews/idle_ginger.png) and [black](previews/idle_black.png) sheets, 96 px per cell.
-- Extended white leg shading to both multicolor coats and fixed the classic nape speck in both profiles. Nine unit tests and `git diff --check` passed. Refreshed previews and reviewed at 1x and 3x. Compared against `6079b25` for unchanged alpha, colored fur and all eight solid black views.
+- Darkened the toe lines on white, black-and-white and calico paws in both poses. Refreshed previews. Nine unit tests and `git diff --check` passed. Compared all six coats in eight views and both layouts against `2d9fff3` for default tails and eyes. Only white toe marks changed.
 
 ## Quick start
 

@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
-from .sprite_generator import SEATED_WHITE, coats, layer, paint, profile_head, tail_curve, tails
+from .sprite_generator import SEATED_WHITE, TOE, coats, layer, paint, profile_head, tail_curve, tails
 
 
 def curled_tail(dst, choice):
@@ -58,13 +58,13 @@ def torso(dst, base, striped, patches):
         d.line([(65, 64), (66, 73), (67, 76)], 4)
     d.rounded_rectangle((35, 80, 49, 85), 3, 5)
     d.ellipse((40, 80, 47, 83), 6)
-    d.line((45, 84, 45, 85), 2)
+    d.line((45, 84, 45, 85), TOE)
     for x, y in ((63, 78), (50, 80)):
         d.rounded_rectangle((x - 1, y - 1, x + 12, y + 7), 3, 1)
         d.rounded_rectangle((x, y, x + 11, y + 7), 3, 5)
         d.ellipse((x + 2, y, x + 10, y + 4), 6)
         for toe in (6, 9):
-            d.line((x + toe, y + 5, x + toe, y + 7), 2)
+            d.line((x + toe, y + 5, x + toe, y + 7), TOE)
     paint(dst, a, base, patches)
 
 

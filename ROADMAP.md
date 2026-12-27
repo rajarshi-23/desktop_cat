@@ -15,6 +15,7 @@ Check each item after verification. The first milestone stays open until the own
 - [x] Refine front leg contours, standing hind legs and rear tail placement. [Compare idle poses](previews/idle_comparison.png).
 - [x] Improve leg and paw contrast on the [white seated cat against white](previews/sitting_white.png).
 - [x] Extend seated white shading to black-and-white and calico coats and fix the classic back speck in both directions.
+- [x] Darken [white paw details](previews/paw_comparison.png) in sitting and standing views.
 - [ ] Address any remaining owner feedback on silhouette, expression and coat edges.
 - [ ] Obtain explicit owner approval and record the approved preview and commit.
 

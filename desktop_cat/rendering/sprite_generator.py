@@ -27,6 +27,7 @@ def tails(coat):
 
 # Each part has a local coat mask. The same light and shadow follow every color.
 SEATED_WHITE = "Seated white"
+TOE = 7
 tones={
  'Ginger':('#ae4222','#d65724','#f88730','#ffb743','#ffdfa1','#fff3d3'),
  'Gray':('#45445d','#585976','#888ea9','#b1bfd4','#dfe6ef','#fffafa'),
@@ -41,12 +42,17 @@ def layer():
     return a,ImageDraw.Draw(a)
 
 def paint(dst,a,color,patches=(),width=2):
-    # Levels 1 through 6 are fur tones. Zero leaves the layer clear.
+    # Zero is clear, 1–6 are fur tones and 7 separates the toes.
     mask=a.point([0]+[255]*255)
     if width:
         dst.paste(outline,(0,0,96,96),mask.filter(ImageFilter.MaxFilter(2*width+1)))
     def shade_map(name):
-        return Image.merge('RGB',tuple(a.point([0]+[rgb(v)[i] for v in tones[name]]+[0]*249) for i in range(3)))
+        fur = tones[name]
+        toe = '#786b86' if name in ('White', SEATED_WHITE) else fur[1]
+        palette = fur + (toe,)
+        return Image.merge('RGB', tuple(
+            a.point([0] + [rgb(v)[i] for v in palette] + [0] * (255 - len(palette)))
+            for i in range(3)))
     tile=shade_map(color)
     for name,ovals in patches:
         patch,d=layer()
@@ -117,7 +123,7 @@ def body(dst,base,coat,style):
         d.rounded_rectangle((x,80,x+8,87),2,5)
         d.rounded_rectangle((x,83,x+12,87),2,5)
         d.ellipse((x+3,82,x+11,86),6)
-        d.line((x+8,86,x+8,87),2)
+        d.line((x+8,86,x+8,87),TOE)
     clip=a.copy()
     if coat in ('Ginger','Gray tabby'):
         for x,y in [(29,36),(37,35),(45,34),(53,33)]:
