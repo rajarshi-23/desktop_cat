@@ -30,7 +30,18 @@ def idle_sheet(coat, eye):
     return sheet
 
 
+def white_sitting_preview():
+    board = Image.new('RGB', (1152, 400), 'white')
+    for i, facing in enumerate(('Front', 'Right', 'Left', 'Back')):
+        cat = render('White', 'Blue', pose='Sitting', facing=facing)
+        board.paste(cat, (288 * i + 96, 4), cat)
+        tile = cat.resize((288, 288), Image.Resampling.NEAREST)
+        board.paste(tile, (288 * i, 106), tile)
+    board.save('previews/sitting_white.png')
+
+
 if __name__ == '__main__':
+    white_sitting_preview()
     for pose in ('Standing', 'Sitting'):
         preview(pose)
     board = Image.new('RGB', (448, 448), '#accbc9')

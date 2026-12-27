@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
-from .sprite_generator import coats, layer, paint, profile_head, tail_curve, tails
+from .sprite_generator import SEATED_WHITE, coats, layer, paint, profile_head, tail_curve, tails
 
 
 def curled_tail(dst, choice):
@@ -52,6 +52,10 @@ def torso(dst, base, striped, patches):
         d.polygon([(35, 50), (44, 56), (38, 47)], 2)
         d.arc((46, 59, 57, 67), 17, 161, 2, 2)
         d.arc((63, 58, 70, 64), 5, 172, 2, 2)
+    if base == SEATED_WHITE:
+        d.line([(57, 51), (59, 57), (59, 62)], 2)
+        d.line([(34, 79), (39, 78), (44, 74)], 2)
+        d.line([(65, 64), (66, 73), (67, 76)], 4)
     d.rounded_rectangle((35, 80, 49, 85), 3, 5)
     d.ellipse((40, 80, 47, 83), 6)
     d.line((45, 84, 45, 85), 2)
@@ -77,6 +81,6 @@ def seated(coat, eye, tail, style):
         else:
             body_marks = [('Black', [(28, 33, 49, 55)]), (other, [(17, 58, 39, 76), (42, 53, 53, 65)])]
     curled_tail(dst, tails(coat)[tail])
-    torso(dst, base, striped, body_marks)
+    torso(dst, SEATED_WHITE if coat == 'White' else base, striped, body_marks)
     profile_head(dst, base, coat, style, eye, -10, 1)
     return dst

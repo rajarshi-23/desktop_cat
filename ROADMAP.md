@@ -13,6 +13,7 @@ Check each item after verification. The first milestone stays open until the own
 - [x] Refine the sitting expression and leg placement. Save a [before and after comparison](previews/sitting_comparison.png) for owner review.
 - [x] Share eyes across poses and add [front, back and side idle views](previews/idle_views.png) to Cat Studio.
 - [x] Refine front leg contours, standing hind legs and rear tail placement. [Compare idle poses](previews/idle_comparison.png).
+- [x] Improve leg and paw contrast on the [white seated cat against white](previews/sitting_white.png).
 - [ ] Address any remaining owner feedback on silhouette, expression and coat edges.
 - [ ] Obtain explicit owner approval and record the approved preview and commit.
 

@@ -4,7 +4,7 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFilter
 
 from .sitting import curled_tail
-from .sprite_generator import coats, layer, outline, paint, relaxed_eye, tail_curve, tails
+from .sprite_generator import SEATED_WHITE, coats, layer, outline, paint, relaxed_eye, tail_curve, tails
 
 
 def raised_tail(dst, choice):
@@ -185,6 +185,13 @@ def straight_body(dst, base, striped, patches, sitting, back):
         if not sitting:
             d.rectangle((46, 70, 50, 87), 0)
         legs(d, sitting, back, striped)
+    if base == SEATED_WHITE:
+        for sign in (-1, 1):
+            if back:
+                crease = [(19, 64), (16, 60), (13, 58)]
+            else:
+                crease = [(19, 78), (16, 77), (12, 78), (12, 80), (6, 79), (2, 81)]
+            d.line([(48 + sign * x, y) for x, y in crease], 2)
     paint(dst, a, base, patches)
 
 
@@ -204,7 +211,8 @@ def straight_view(coat, left, right, tail, style, sitting, back):
     # Place the shoulders in front of the nape only in the rear standing view.
     if back and not sitting:
         dst.alpha_composite(head, (0, 8))
-    straight_body(dst, base, striped, body_marks, sitting, back)
+    body_color = SEATED_WHITE if sitting and coat == 'White' else base
+    straight_body(dst, body_color, striped, body_marks, sitting, back)
     if not back or sitting:
         dst.alpha_composite(head, (0, 0 if sitting else 13))
     if back:

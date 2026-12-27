@@ -26,11 +26,14 @@ def tails(coat):
     return options
 
 # Each part has a local coat mask. The same light and shadow follow every color.
+SEATED_WHITE = "Seated white"
 tones={
  'Ginger':('#ae4222','#d65724','#f88730','#ffb743','#ffdfa1','#fff3d3'),
  'Gray':('#45445d','#585976','#888ea9','#b1bfd4','#dfe6ef','#fffafa'),
  'Brown':('#713421','#974222','#c06a32','#e58a42','#db803b','#ef9a51'),
  'Black':('#302e46','#39364e','#42425c','#71738e','#53546d','#64657f'),
+ # Cool midtones separate the seated legs from the white bib and paws.
+ SEATED_WHITE:('#91869e','#afa4bd','#ebe6e7','#fffdf9','#fffaf7','#ffffff'),
  'White':('#aca2b9','#cfc8d6','#f5eee9','#fffdf5','#fff7f2','#ffffff')}
 outline='#311e32'
 def layer():
