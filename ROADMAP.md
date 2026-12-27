@@ -10,13 +10,14 @@ Check each item after verification. The first milestone stays open until the own
 - [x] Verify 750 configurations in both directions and test export.
 - [x] Review at 1x against light and dark backgrounds. Refine black fur contrast and clean up classic nape patches.
 - [x] Prototype a static sitting pose for idle and verify pose selection and PNG export in Cat Studio.
-- [x] Refine the sitting expression and leg placement. Save a [before and after comparison](previews/sitting_comparison.png) for owner review.
-- [x] Share eyes across poses and add [front, back and side idle views](previews/idle_views.png) to Cat Studio.
-- [x] Refine front leg contours, standing hind legs and rear tail placement. [Compare idle poses](previews/idle_comparison.png).
-- [x] Improve leg and paw contrast on the [white seated cat against white](previews/sitting_white.png).
+- [x] Refine the sitting expression and leg placement. Save a [before and after comparison](previews/comparisons/sitting_comparison.png) for owner review.
+- [x] Share eyes across poses and add [front, back and side idle views](previews/idle/idle_views.png) to Cat Studio.
+- [x] Refine front leg contours, standing hind legs and rear tail placement. [Compare idle poses](previews/comparisons/idle_comparison.png).
+- [x] Improve leg and paw contrast on the [white seated cat against white](previews/sitting/sitting_white.png).
 - [x] Extend seated white shading to black-and-white and calico coats and fix the classic back speck in both directions.
-- [x] Darken [white paw details](previews/paw_comparison.png) in sitting and standing views.
-- [ ] Address any remaining owner feedback on silhouette, expression and coat edges.
+- [x] Darken [white paw details](previews/comparisons/paw_comparison.png) in sitting and standing views.
+- [x] Address owner feedback on silhouette, expression and coat edges across all eight idle poses.
+- [x] Organize renderer modules and previews, document [code navigation](README.md) and compare all 6,000 renders against `87ae2cf`.
 - [ ] Obtain explicit owner approval and record the approved preview and commit.
 
 ## M2 | Motion

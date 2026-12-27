@@ -1,24 +1,12 @@
 """Seated profile with a curled tail."""
 from functools import lru_cache
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-from .sprite_generator import SEATED_WHITE, TOE, coats, layer, paint, profile_head, tail_curve, tails
-
-
-def curled_tail(dst, choice):
-    color, pattern = choice
-    a = tail_curve([[(33, 81), (15, 85), (5, 74), (9, 62)],
-                    [(9, 62), (10, 58), (13, 56), (12, 51)]])
-    clip = a.copy()
-    d = ImageDraw.Draw(a)
-    if pattern in ('rings', 'both'):
-        for x, y in [(7, 61), (5, 68), (8, 76)]:
-            d.line((x - 2, y, x + 8, y + (3 if y == 61 else -4)), 2, 3)
-    d.arc((6, 52, 37, 82), 166, 235, 4, 2)
-    a.paste(0, mask=clip.point([255] + [0] * 255))
-    tip = [('White', [(6, 44, 22, 60)])] if pattern in ('tip', 'both') else []
-    paint(dst, a, color, tip)
+from .palette import SEATED_WHITE, TOE, coats, tails
+from .heads import profile_head
+from .layers import layer, paint
+from .tail_shapes import curled_tail
 
 
 def torso(dst, base, striped, patches):

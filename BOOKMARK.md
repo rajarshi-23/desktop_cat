@@ -1,40 +1,16 @@
 # Desktop Cat | Resume here
 
-**M1 remains open on `feature/sprite-polish`. Review [eight idle views](previews/idle_views.png).**
-Review [white paw details](previews/paw_comparison.png) at 1x and enlarged on white. Black coat lightening is deferred. Get owner approval before M2.
+**M1 is awaiting formal sign-off on `feature/sprite-polish`.** The owner is happy with all eight idle poses at `87ae2cf` and requested a code cleanup. Review [the idle views](previews/idle/idle_views.png) and [the code guide](README.md). Confirm M1 approval before publishing or starting M2. Black coat lightening is deferred.
 
 ## Checkpoint | 2026-12-28
 
-- The first two rows of private `references/black cat with text reference.png` inspired four static directions. Both poses share the profile head and eye design. The older three-quarter sit is in `521d24b`. Standing previews are unchanged.
-- Cat Studio exports the selected pose and direction. Preview generation also produces transparent [ginger](previews/idle_ginger.png) and [black](previews/idle_black.png) sheets, 96 px per cell.
-- Darkened the toe lines on white, black-and-white and calico paws in both poses. Refreshed previews. Nine unit tests and `git diff --check` passed. Compared all six coats in eight views and both layouts against `2d9fff3` for default tails and eyes. Only white toe marks changed.
+- The renderer now separates palette, layers, heads, tails and pose geometry. Use `from desktop_cat.rendering import render`. The existing `sprite_generator.render` entry point still works.
+- Compared 750 configurations across eight views to `87ae2cf`. All 6,000 RGBA outputs matched. All 17 preview files matched byte for byte after regeneration and reorganization. Nine unit tests and desktop smoke for all eight exports passed.
+- Review [sitting](previews/sitting/), [standing](previews/standing/) or [historical comparisons](previews/comparisons/). The canvas is 96 x 96 with the last paw pixel at row 89.
+- Private files in `references/` include the stance, pose sheet and dog video. For later motion work see 00:14-00:18 and 00:32-00:33. Keep these files and local preferences outside Git.
 
 ## Quick start
 
-Run from the project root in PowerShell. The tested setup is Python 3.11 with Tkinter and Pillow 10.0.0. On a new machine install dependencies with `python -m pip install -r requirements.txt`.
+From the project root run `python -m desktop_cat.main`. See [README.md](README.md) for setup, file navigation, checks and preview generation.
 
-| Task | Command |
-| --- | --- |
-| Check branch and edits | `git status -sb` |
-| Open the editor | `python -m desktop_cat.main` |
-| Run sprite tests | `python -m unittest discover` |
-| Check editor and PNG export | `python -m desktop_cat.tests.studio_smoke` |
-| Refresh current previews after art edits | `python -m tools.preview` |
-
-## Working state
-
-- [Renderer](desktop_cat/rendering/sprite_generator.py) defaults to standing. Use `render(pose="Sitting")` for idle. Both poses use 96 x 96 RGBA with paws ending at row 89, six coats, independent eyes, compatible tails and two multicolor layouts.
-- [Cat Studio](desktop_cat/ui/studio.py) supports randomization, both directions, actual size and enlarged previews, and transparent PNG export. This is the editor. The desktop pet is still planned.
-- PNG export passed during the earlier cleanup. [The stance comparison](previews/stance_comparison.png) is a historical image.
-- Local references live in `references/`. Use `reference_cat.png` for stance and the dog video around 00:14-00:18 and 00:32-00:33 for arrival and petting. These files stay outside Git.
-- `main` holds the organized baseline. Use one feature branch per milestone. The local tag `pre-cleanup` preserves older generators, comparisons and the Windows sizing experiment. Inspect them with `git ls-tree --name-only pre-cleanup`.
-
-## Git workflow
-
-- GitHub setup is complete locally. Both `main` and `feature/sprite-polish` track their matching branches on `origin`. Check `git status -sb` and `git branch -vv` when resuming.
-- On the active feature branch, review `git diff`, run relevant checks, stage intended files with `git add -- <paths>`, then review `git diff --cached` and commit with `git commit -m "<summary>"`. When authorized, use `git push` or `git push -u origin HEAD` for a new branch.
-- After owner approval, open a GitHub pull request into `main` and merge after review. Once merged, run `git switch main`, `git pull --ff-only`, then `git switch -c feature/animations` for M2. Repeat with a fresh branch for each milestone.
-
-[Roadmap](ROADMAP.md) | [Working guidelines](AGENTS.md)
-
-When pausing again, update the status, next action, outstanding decisions and last checks here.
+Check `git status -sb` and `git branch -vv`. Follow [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md). Keep commits local until publishing is authorized. Preserve `pre-cleanup`. After approval and publication, target `main` with a pull request and leave merging to the owner.

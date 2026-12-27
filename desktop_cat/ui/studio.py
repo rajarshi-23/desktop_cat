@@ -1,71 +1,86 @@
+"""Cat Studio controls, sprite selection and transparent PNG export."""
 import random
-from PIL import Image, ImageDraw
-from desktop_cat.rendering.sprite_generator import coats, eyes, render, tails
+import tkinter as tk
+from tkinter import filedialog, ttk
+
+from desktop_cat.rendering import DIRECTIONS, POSES, coats, eyes, render, tails
+from desktop_cat.rendering.palette import default_tail
+from .preview import display
+
+BACKGROUND = "#202035"
+
+
+class Studio:
+    def __init__(self, root):
+        self.root = root
+        root.configure(bg=BACKGROUND)
+        self.panel = tk.Frame(root, bg=BACKGROUND, padx=24, pady=20)
+        self.panel.pack(side="right", fill="y")
+        self.canvas = tk.Label(root, bd=0)
+        self.canvas.pack(side="left", padx=18, pady=18)
+        self.actual = tk.Label(self.panel, bd=0, bg=BACKGROUND)
+        self.actual.pack()
+
+        self.pose = self.combo("Pose", POSES)
+        self.coat = self.combo("Coat", coats)
+        self.layout = self.combo("Patch layout", ["Classic", "Spotted"])
+        self.tail = self.combo("Tail", tails(self.coat.get()))
+        self.tail.set(default_tail(self.coat.get()))
+        self.direction = self.combo("Facing", DIRECTIONS)
+        self.left = self.combo("Left eye", eyes)
+        self.right = self.combo("Right eye", eyes)
+        ttk.Button(self.panel, text="Randomize", command=self.shuffle).pack(
+            fill="x", pady=(20, 6))
+        ttk.Button(self.panel, text="Export transparent PNG", command=self.save).pack(fill="x")
+        self.refresh()
+
+    def combo(self, name, items):
+        label = tk.Label(self.panel, text=name, fg="#fff0d5", bg=BACKGROUND,
+                         font=("Segoe UI", 11, "bold"))
+        label.pack(anchor="w", pady=(8, 3))
+        box = ttk.Combobox(self.panel, values=list(items), state="readonly", width=28)
+        box.current(0)
+        box.pack()
+        box.bind("<<ComboboxSelected>>", self.refresh)
+        return box
+
+    def refresh(self, event=None):
+        coat = self.coat.get()
+        choices = list(tails(coat))
+        self.tail.configure(values=choices)
+        if self.tail.get() not in choices:
+            self.tail.current(0)
+        self.layout.configure(state="readonly" if len(coats[coat]) > 1 else "disabled")
+        self.root.title(f"Cat Studio  /  {self.pose.get()}  /  96 px")
+        self.canvas.cat = render(
+            coat=coat, left=self.left.get(), right=self.right.get(), tail=self.tail.get(),
+            style=self.layout.current() + 1, facing=self.direction.get(), pose=self.pose.get(),
+        )
+        display(self.canvas, self.actual, self.canvas.cat)
+
+    def shuffle(self):
+        self.coat.current(random.randrange(len(coats)))
+        self.tail.set(random.choice(list(tails(self.coat.get()))))
+        self.left.set(random.choice(list(eyes)))
+        self.right.set(self.left.get() if random.random() < .75 else random.choice(list(eyes)))
+        self.layout.current(random.randrange(2))
+        self.refresh()
+
+    def save(self):
+        name = f"{self.coat.get()}_{self.pose.get()}_{self.direction.get()}_96.png"
+        path = filedialog.asksaveasfilename(
+            defaultextension=".png", initialfile=name.lower().replace(" ", "_"),
+            filetypes=[("PNG", "*.png")],
+        )
+        if path:
+            self.canvas.cat.save(path, "PNG")
 
 
 def launch():
-    import tkinter as tk
-    from tkinter import ttk,filedialog
-    from PIL import ImageTk
-    root=tk.Tk()
-    root.configure(bg='#202035')
-    panel=tk.Frame(root,bg='#202035',padx=24,pady=20)
-    panel.pack(side='right',fill='y')
-    canvas=tk.Label(root,bd=0)
-    canvas.pack(side='left',padx=18,pady=18)
-    actual=tk.Label(panel,bd=0,bg='#202035')
-    actual.pack()
-    def label(s):
-        tk.Label(panel,text=s,fg='#fff0d5',bg='#202035',font=('Segoe UI',11,'bold')).pack(anchor='w',pady=(8,3))
-    def combo(name,items):
-        label(name)
-        box=ttk.Combobox(panel,values=list(items),state='readonly',width=28)
-        box.current(0)
-        box.pack()
-        box.bind('<<ComboboxSelected>>',refresh)
-        return box
-    def refresh(event=None):
-        choices=list(tails(coat.get()))
-        tail.configure(values=choices)
-        if tail.get() not in choices: tail.current(0)
-        layout.configure(state='readonly' if len(coats[coat.get()])>1 else 'disabled')
-        root.title(f'Cat Studio  /  {pose.get()}  /  96 px')
-        cat=render(coat.get(),left.get(),right.get(),tail.get(),layout.current()+1,
-                   direction.get(),pose=pose.get())
-        bg=Image.new('RGB',(96,96),'#b4cacc')
-        draw=ImageDraw.Draw(bg)
-        for i in range(0,96,8):
-            for j in range(0,96,8):
-                if (i+j)%16: draw.rectangle((i,j,i+7,j+7),fill='#c4d7d6')
-        bg.paste(cat,mask=cat)
-        canvas.photo=ImageTk.PhotoImage(bg.resize((384,384),Image.Resampling.NEAREST))
-        canvas.configure(image=canvas.photo)
-        canvas.cat=cat
-        actual.photo=ImageTk.PhotoImage(cat)
-        actual.configure(image=actual.photo)
-    def shuffle():
-        coat.current(random.randrange(len(coats)))
-        tail.set(random.choice(list(tails(coat.get()))))
-        left.set(random.choice(list(eyes)))
-        right.set(left.get() if random.random()<.75 else random.choice(list(eyes)))
-        layout.current(random.randrange(2))
-        refresh()
-    def save():
-        name = f'{coat.get()}_{pose.get()}_{direction.get()}_96.png'.lower().replace(' ', '_')
-        path=filedialog.asksaveasfilename(defaultextension='.png',initialfile=name,filetypes=[('PNG','*.png')])
-        if path: canvas.cat.save(path,'PNG')
-    pose=combo('Pose',['Standing','Sitting'])
-    coat=combo('Coat',coats)
-    layout=combo('Patch layout',['Classic','Spotted'])
-    tail=combo('Tail',tails('Ginger'))
-    tail.current(3)
-    direction=combo('Facing',['Right','Left','Front','Back'])
-    left=combo('Left eye',eyes)
-    right=combo('Right eye',eyes)
-    ttk.Button(panel,text='Randomize',command=shuffle).pack(fill='x',pady=(20,6))
-    ttk.Button(panel,text='Export transparent PNG',command=save).pack(fill='x')
-    refresh()
+    root = tk.Tk()
+    Studio(root)
     root.mainloop()
 
-if __name__=='__main__':
+
+if __name__ == "__main__":
     launch()

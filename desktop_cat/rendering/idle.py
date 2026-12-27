@@ -1,25 +1,12 @@
-"""Front and rear views for the two static idle poses."""
+"""Front and rear bodies for sitting and standing."""
 from functools import lru_cache
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
-from .sitting import curled_tail
-from .sprite_generator import SEATED_WHITE, TOE, coats, layer, outline, paint, relaxed_eye, tail_curve, tails
-
-
-def raised_tail(dst, choice):
-    color, pattern = choice
-    a = tail_curve([[(48, 60), (48, 43), (60, 39), (52, 21)],
-                    [(52, 21), (49, 13), (40, 15), (42, 7)]])
-    clip = a.copy()
-    d = ImageDraw.Draw(a)
-    if pattern in ('both', 'rings'):
-        for x, y, rise in [(53, 23, -3), (54, 31, 1), (53, 39, 4), (50, 47, 4)]:
-            d.line((x - 6, y, x + 6, y + rise), 2, 3)
-    d.arc((26, 12, 55, 43), 276, 359, 4, 2)
-    a.paste(0, mask=clip.point([255] + [0] * 255))
-    tip = [('White', [(32, 2, 54, 18)])] if pattern in ('both', 'tip') else []
-    paint(dst, a, color, tip)
+from .palette import SEATED_WHITE, TOE, coats, tails
+from .heads import straight_head
+from .layers import layer, paint
+from .tail_shapes import curled_tail, raised_tail, rear_tail
 
 
 def markings(coat, style, back):
@@ -38,48 +25,6 @@ def markings(coat, style, back):
         if back:
             body.append((other, [(34, 39, 52, 57)]))
     return head, body
-
-
-def straight_head(base, striped, patches, left, right, back):
-    dst = Image.new('RGBA', (96, 96))
-    a, d = layer()
-    d.ellipse((28, 14, 68, 43), 1)
-    d.ellipse((28, 13, 68, 41), 3)
-    def points(sign, *pairs):
-        return [(48 + sign * x, y) for x, y in pairs]
-
-    for sign in (-1, 1):
-        d.polygon(points(sign, (6, 17), (17, 6), (18, 6), (18, 25)), 3)
-        d.polygon(points(sign, (17, 25), (22, 30), (19, 30), (20, 34), (12, 39)), 3)
-        if back:
-            d.polygon(points(sign, (8, 17), (17, 8), (16, 19)), 4)
-        if striped:
-            for y in (27, 32):
-                d.polygon(points(sign, (19, y), (13, y + 2), (19, y + 3)), 2)
-    d.ellipse((34, 14, 62, 29), 4)
-    d.ellipse((31, 17, 65, 37), 3)
-    if striped:
-        for x in (42, 48, 54):
-            d.polygon([(x - 2, 15), (x + 2, 15), (x, 30 if back else 21)], 2)
-    if not back:
-        d.ellipse((36, 30, 60, 41), 5)
-        for x in (38, 48):
-            d.ellipse((x, 31, x + 10, 37), 6)
-    paint(dst, a, base, patches)
-    if back:
-        return dst
-    d = ImageDraw.Draw(dst)
-    for sign, eye in ((-1, right), (1, left)):
-        d.polygon(points(sign, (10, 17), (17, 9), (16, 22)), outline)
-        d.polygon(points(sign, (12, 17), (16, 12), (15, 20)), '#ee8477')
-        d.line(points(sign, (13, 17), (15, 18)), '#ffb18d')
-        relaxed_eye(d, eye, 48 + sign * 9, 27)
-        d.line(points(sign, (0, 35), (2, 36), (4, 35)), outline)
-        d.line(points(sign, (9, 33), (21, 32)), '#9b675f')
-        d.line(points(sign, (9, 35), (19, 38)), '#9b675f')
-    d.polygon([(46, 32), (50, 32), (48, 35)], outline)
-    d.line((47, 32, 49, 32), '#db7375')
-    return dst
 
 
 def legs(d, sitting, back, striped):
@@ -115,38 +60,6 @@ def legs(d, sitting, back, striped):
         if not back:
             for toe in (-2, 2):
                 d.line((x + toe, 85, x + toe, 87), TOE)
-
-
-def rear_tail(dst, choice, sitting):
-    color, pattern = choice
-    if sitting:
-        curves = [[(48, 72), (43, 84), (24, 85), (16, 78)],
-                  [(16, 78), (10, 73), (10, 66), (16, 61)]]
-        rings = [(17, 73, 11, 80), (24, 77, 21, 86), (32, 76, 32, 87), (38, 74, 42, 84)]
-        tip = (6, 53, 25, 69)
-        highlight = [(14, 69), (15, 73), (19, 77), (24, 79)]
-    else:
-        curves = [[(48, 54), (56, 42), (83, 48), (85, 30)],
-                  [(85, 30), (85, 21), (82, 15), (77, 14)]]
-        rings = [(78, 28, 90, 29), (77, 34, 87, 40), (70, 38, 76, 48), (62, 40, 65, 52)]
-        tip = (64, 4, 90, 21)
-        highlight = [(82, 22), (83, 30), (81, 36), (76, 40)]
-    a = tail_curve(curves)
-    clip = a.copy()
-    d = ImageDraw.Draw(a)
-    if pattern in ('both', 'rings'):
-        for line in rings:
-            d.line(line, 2, 3)
-    d.line(highlight, 4, 2)
-    a.paste(0, mask=clip.point([255] + [0] * 255))
-    marks = [('White', [tip])] if pattern in ('both', 'tip') else []
-    # Leave the join open where the tail grows out of the rump.
-    contour = a.point([0] + [255] * 255).filter(ImageFilter.MaxFilter(5))
-    x, y = curves[0][0]
-    start = 220 if sitting else 30
-    ImageDraw.Draw(contour).pieslice((x - 11, y - 11, x + 11, y + 11), start, start + 128, 0)
-    dst.paste(outline, (0, 0, 96, 96), contour)
-    paint(dst, a, color, marks, width=0)
 
 
 def straight_body(dst, base, striped, patches, sitting, back):
