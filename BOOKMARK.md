@@ -1,6 +1,6 @@
 # Desktop Cat | Resume here
 
-**M1 is awaiting formal sign-off on `feature/sprite-polish`.** The owner is happy with all eight idle poses at `87ae2cf` and requested a code cleanup. Review [the idle views](previews/idle/idle_views.png) and [the code guide](README.md). Confirm M1 approval before publishing or starting M2. Black coat lightening is deferred.
+**M1 complete.** The owner approved [all eight idle views](previews/idle/idle_views.png) at `6e34240` on 2026-12-28. Next, publish `feature/sprite-polish` and open a pull request into `main`. After the owner merges it, update local `main` and create `feature/animations` for M2. Black coat lightening is deferred.
 
 ## Checkpoint | 2026-12-28
 

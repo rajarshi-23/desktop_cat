@@ -1,8 +1,8 @@
 # Desktop Cat roadmap
 
-Check each item after verification. The first milestone stays open until the owner approves the sprite.
+Check each item after verification.
 
-## M1 | Finalize the standing cat (in progress)
+## M1 | Standing and sitting sprites (complete)
 
 - [x] Compare desktop sizes and choose a native 96 x 96 canvas.
 - [x] Implement the standing profile, softer eye, raised neck and curved coat patches.
@@ -18,7 +18,7 @@ Check each item after verification. The first milestone stays open until the own
 - [x] Darken [white paw details](previews/comparisons/paw_comparison.png) in sitting and standing views.
 - [x] Address owner feedback on silhouette, expression and coat edges across all eight idle poses.
 - [x] Organize renderer modules and previews, document [code navigation](README.md) and compare all 6,000 renders against `87ae2cf`.
-- [ ] Obtain explicit owner approval and record the approved preview and commit.
+- [x] Owner approved [all eight idle views](previews/idle/idle_views.png) at `6e34240` on 2026-12-28.
 
 ## M2 | Motion
 
