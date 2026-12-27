@@ -1,5 +1,5 @@
 import unittest
-from PIL import Image
+from PIL import Image, ImageColor
 from desktop_cat.rendering.sprite_generator import coats, eyes, tails, render
 
 
@@ -21,6 +21,34 @@ class SpriteTests(unittest.TestCase):
                                 self.assertEqual(a, render(coat, right, right, tail, style))
                                 self.assertEqual(b.transpose(Image.Transpose.FLIP_LEFT_RIGHT),
                                                  render(coat, left, left, tail, style))
+
+    def test_sitting(self):
+        for coat, colors in coats.items():
+            for tail in tails(coat):
+                for style in ((1, 2) if len(colors) > 1 else (1,)):
+                    for left in eyes:
+                        for right in eyes:
+                            args = (coat, left, right, tail, style)
+                            with self.subTest(args=args):
+                                a = render(*args, pose="Sitting")
+                                b = render(*args, facing="Left", pose="Sitting")
+                                self.assertEqual(a.size, (96, 96))
+                                self.assertEqual(a.mode, "RGBA")
+                                self.assertEqual(a.getbbox()[3], 90)
+                                self.assertEqual(set(a.getchannel("A").getdata()), {0, 255})
+                                swapped = render(coat, right, left, tail, style, pose="Sitting")
+                                self.assertEqual(b, swapped.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
+
+    def test_sitting_eyes_stay_on_cats_own_sides(self):
+        for facing, center in (("Right", 60), ("Left", 35)):
+            cat = render(left="Blue", right="Amber", facing=facing, pose="Sitting")
+            for offset, color in ((-9, "Amber"), (9, "Blue")):
+                self.assertEqual(cat.getpixel((center + offset, 31)),
+                                 ImageColor.getcolor(eyes[color][1], "RGBA"))
+
+    def test_unknown_pose(self):
+        with self.assertRaises(ValueError):
+            render(pose="Flying")
 
     def test_classic_nape_matches_cheek(self):
         for coat in ("Black and white", "Calico"):

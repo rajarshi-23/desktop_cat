@@ -52,12 +52,10 @@ def paint(dst,a,color,patches=(),width=2):
     dst.paste(tile,mask=mask)
 
 
-def draw_tail(dst,choice):
-    color,pattern=choice
+def tail_curve(segments):
     a,d=layer()
     # Cubic curves sampled as overlapping disks give a tapered hook.
-    for seg,points in enumerate([[(28,50),(1,48),(2,22),(14,16)],
-                                 [(14,16),(17,13),(22,12),(26,13)]]):
+    for seg,points in enumerate(segments):
         for i in range(81):
             t=i/80
             weights=((1-t)**3,3*t*(1-t)**2,3*t*t*(1-t),t**3)
@@ -65,7 +63,12 @@ def draw_tail(dst,choice):
             r=round(5-1.4*t) if not seg else round(3.6-1.1*t)
             d.ellipse((x-r,y-r,x+r,y+r),1)
             d.ellipse((x-r+1,y-r,x+r,y+r-1),3)
-    a=a.filter(ImageFilter.MedianFilter(3))
+    return a.filter(ImageFilter.MedianFilter(3))
+
+def draw_tail(dst,choice):
+    color,pattern=choice
+    a=tail_curve([[(28,50),(1,48),(2,22),(14,16)],
+                  [(14,16),(17,13),(22,12),(26,13)]])
     d=ImageDraw.Draw(a)
     clip=a.copy()
     if pattern in ('both','rings'):
@@ -187,8 +190,8 @@ def _render(coat,eye,tail,style):
     dst.alpha_composite(profile,(0,-4))
     return dst
 
-def render(coat='Ginger',left='Green',right=None,tail=None,style=1,facing="Right"):
-    """Return an independent 96x96 RGBA image. The near eye follows the selected side."""
+def render(coat='Ginger',left='Green',right=None,tail=None,style=1,facing="Right",pose="Standing"):
+    """Return an independent 96x96 RGBA image. Eye names refer to the cat's sides."""
     if coat not in coats: raise ValueError('Unknown coat')
     if right is None: right=left
     if left not in eyes or right not in eyes: raise ValueError('Unknown eye color')
@@ -196,5 +199,13 @@ def render(coat='Ginger',left='Green',right=None,tail=None,style=1,facing="Right
     if tail not in tails(coat): raise ValueError('Tail incompatible with coat')
     if style not in (1,2): raise ValueError('Unknown patch layout')
     if facing not in ('Right','Left'): raise ValueError('Unknown direction')
-    profile=_render(coat,right if facing=='Right' else left,tail,style)
+    if pose == 'Sitting':
+        from .sitting import seated
+        # The head faces the viewer even when the body changes direction.
+        near, far = (right, left) if facing == 'Right' else (left, right)
+        profile = seated(coat, near, far, tail, style)
+    elif pose == 'Standing':
+        profile=_render(coat,right if facing=='Right' else left,tail,style)
+    else:
+        raise ValueError('Unknown pose')
     return profile.copy() if facing=='Right' else profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)

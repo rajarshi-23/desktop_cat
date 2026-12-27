@@ -1,12 +1,12 @@
 # Desktop Cat | Resume here
 
-**Paused at M1. The 96 px standing sprite is a candidate awaiting owner approval.**
-Resume on `feature/sprite-polish`. Review [both directions at 1x](previews/standing_desktops.png) and [all coats at 3x](previews/standing_coats.png). Check the black cat's far legs and tail on dark backgrounds. Wait for owner approval before M2.
+**M1 remains open. Review the new static sitting pose on `feature/sprite-polish`.**
+Use the Pose selector in Cat Studio or compare [sitting at 1x](previews/sitting_desktops.png) and [3x](previews/sitting_coats.png) with [standing at 1x](previews/standing_desktops.png) and [3x](previews/standing_coats.png). Get owner feedback on the idle pose and explicit standing approval before M2.
 
 ## Checkpoint | 2026-12-27
 
-- `bfcb6ba` preserves the nape fix and prior palette. Lifted black fur shadows and highlights, including patches and tails. Added the light and dark sheet to `python -m tools.preview` and reviewed both sheets.
-- Three tests passed, covering 750 configurations in both directions. A pixel comparison across 150 distinct right-facing profiles confirmed unchanged alpha and only black palette substitutions. `git diff --check` passed.
+- [Sitting](desktop_cat/rendering/sitting.py) uses the seated examples in private `references/example_poses_low_res.png`. The body turns while the face looks ahead. Both eyes retain the cat's own left and right colors. Standing previews match `dc72532`.
+- Six unit tests passed (750 configurations per pose in both directions). Desktop smoke verified pose switching and exported PNG pixels. Refreshed previews and reviewed at 1x and 3x, including a separate spotted coat check. `git diff --check` passed.
 
 ## Quick start
 
@@ -22,7 +22,7 @@ Run from the project root in PowerShell. The tested setup is Python 3.11 with Tk
 
 ## Working state
 
-- [Renderer](desktop_cat/rendering/sprite_generator.py) draws a native 96 x 96 RGBA image. The paws end at row 89. The visible eye follows the facing direction. Six coats, five eye colors per side, conditional tails and two multicolor layouts work.
+- [Renderer](desktop_cat/rendering/sprite_generator.py) defaults to standing. Use `render(pose="Sitting")` for idle. Both poses use 96 x 96 RGBA with paws ending at row 89, six coats, independent eyes, compatible tails and two multicolor layouts.
 - [Cat Studio](desktop_cat/ui/studio.py) supports randomization, both directions, actual size and enlarged previews, and transparent PNG export. This is the editor. The desktop pet is still planned.
 - PNG export passed during the earlier cleanup. [The stance comparison](previews/stance_comparison.png) is a historical image.
 - Local references live in `references/`. Use `reference_cat.png` for stance and the dog video around 00:14-00:18 and 00:32-00:33 for arrival and petting. These files stay outside Git.

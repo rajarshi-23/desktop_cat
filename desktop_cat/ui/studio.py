@@ -8,7 +8,6 @@ def launch():
     from tkinter import ttk,filedialog
     from PIL import ImageTk
     root=tk.Tk()
-    root.title('Cat Studio  /  Standing  /  96 px')
     root.configure(bg='#202035')
     panel=tk.Frame(root,bg='#202035',padx=24,pady=20)
     panel.pack(side='right',fill='y')
@@ -30,7 +29,9 @@ def launch():
         tail.configure(values=choices)
         if tail.get() not in choices: tail.current(0)
         layout.configure(state='readonly' if len(coats[coat.get()])>1 else 'disabled')
-        cat=render(coat.get(),left.get(),right.get(),tail.get(),layout.current()+1,direction.get())
+        root.title(f'Cat Studio  /  {pose.get()}  /  96 px')
+        cat=render(coat.get(),left.get(),right.get(),tail.get(),layout.current()+1,
+                   direction.get(),pose=pose.get())
         bg=Image.new('RGB',(96,96),'#b4cacc')
         draw=ImageDraw.Draw(bg)
         for i in range(0,96,8):
@@ -50,8 +51,10 @@ def launch():
         layout.current(random.randrange(2))
         refresh()
     def save():
-        path=filedialog.asksaveasfilename(defaultextension='.png',initialfile=coat.get().lower().replace(' ','_')+'_standing_96.png',filetypes=[('PNG','*.png')])
+        name = f'{coat.get()}_{pose.get()}_96.png'.lower().replace(' ', '_')
+        path=filedialog.asksaveasfilename(defaultextension='.png',initialfile=name,filetypes=[('PNG','*.png')])
         if path: canvas.cat.save(path,'PNG')
+    pose=combo('Pose',['Standing','Sitting'])
     coat=combo('Coat',coats)
     layout=combo('Patch layout',['Classic','Spotted'])
     tail=combo('Tail',tails('Ginger'))

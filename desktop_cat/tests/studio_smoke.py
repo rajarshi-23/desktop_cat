@@ -6,13 +6,27 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 def test(root):
     root.update()
-    buttons=[w for w in root.winfo_children()[0].winfo_children() if isinstance(w,ttk.Button)]
+    panel, canvas = root.winfo_children()
+    buttons=[w for w in panel.winfo_children() if isinstance(w,ttk.Button)]
+    pose = next(w for w in panel.winfo_children() if isinstance(w, ttk.Combobox))
     buttons[0].invoke()
     with TemporaryDirectory() as folder:
         dest=Path(folder)/'test.png'
-        filedialog.asksaveasfilename=lambda **kw:str(dest)
-        buttons[1].invoke()
-        assert Image.open(dest).size==(96,96)
+        def save_path(**kw):
+            assert kw['initialfile'].endswith('_' + pose.get().lower() + '_96.png')
+            return str(dest)
+        filedialog.asksaveasfilename = save_path
+        standing = canvas.cat.copy()
+        for name in ('Standing', 'Sitting'):
+            pose.set(name)
+            pose.event_generate('<<ComboboxSelected>>')
+            root.update()
+            assert name in root.title()
+            buttons[1].invoke()
+            with Image.open(dest) as exported:
+                assert exported.size == (96, 96) and exported.mode == 'RGBA'
+                assert exported.tobytes() == canvas.cat.tobytes()
+                assert (exported.tobytes() == standing.tobytes()) == (name == 'Standing')
     root.destroy()
 if __name__ == "__main__":
     tk.Tk.mainloop=test

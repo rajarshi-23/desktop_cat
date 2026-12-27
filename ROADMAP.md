@@ -9,13 +9,14 @@ Check each item after verification. The first milestone stays open until the own
 - [x] Support both directions, independent eye colors, compatible tails and PNG export.
 - [x] Verify 750 configurations in both directions and test export.
 - [x] Review at 1x against light and dark backgrounds. Refine black fur contrast and clean up classic nape patches.
+- [x] Prototype a static sitting pose for idle and verify pose selection and PNG export in Cat Studio.
 - [ ] Address any remaining owner feedback on silhouette, expression and coat edges.
 - [ ] Obtain explicit owner approval and record the approved preview and commit.
 
 ## M2 | Motion
 
 - [ ] Build a frame preview and a walk cycle with grounded paws.
-- [ ] Add sit, stand, blink and tail movement. Check coat continuity in both directions.
+- [ ] Animate transitions between standing and sitting, blinks and tail movement. Check coat continuity in both directions.
 
 ## M3 | Windows companion
 
