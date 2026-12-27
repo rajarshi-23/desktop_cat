@@ -22,6 +22,25 @@ def preview(pose):
     render(pose=pose).save(prefix + '_ginger_96.png')
 
 
+def idle_sheet(coat, eye):
+    sheet = Image.new('RGBA', (384, 192))
+    for row, pose in enumerate(('Sitting', 'Standing')):
+        for col, facing in enumerate(('Front', 'Back', 'Left', 'Right')):
+            sheet.paste(render(coat, eye, pose=pose, facing=facing), (96 * col, 96 * row))
+    return sheet
+
+
 if __name__ == '__main__':
     for pose in ('Standing', 'Sitting'):
         preview(pose)
+    board = Image.new('RGB', (448, 448), '#accbc9')
+    board.paste('#fbf7ef', (0, 224, 448, 448))
+    for i, (coat, eye) in enumerate((('Ginger', 'Green'), ('Black', 'Amber'))):
+        sheet = idle_sheet(coat, eye)
+        sheet.save(f'previews/idle_{coat.lower()}.png')
+        for row in range(2):
+            for col in range(4):
+                x, y = col * 96, row * 96
+                tile = sheet.crop((x, y, x + 96, y + 96))
+                board.paste(tile, (col * 112 + 8, i * 224 + row * 112 + 8), tile)
+    board.save('previews/idle_views.png')

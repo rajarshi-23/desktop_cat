@@ -51,7 +51,7 @@ def launch():
         layout.current(random.randrange(2))
         refresh()
     def save():
-        name = f'{coat.get()}_{pose.get()}_96.png'.lower().replace(' ', '_')
+        name = f'{coat.get()}_{pose.get()}_{direction.get()}_96.png'.lower().replace(' ', '_')
         path=filedialog.asksaveasfilename(defaultextension='.png',initialfile=name,filetypes=[('PNG','*.png')])
         if path: canvas.cat.save(path,'PNG')
     pose=combo('Pose',['Standing','Sitting'])
@@ -59,7 +59,7 @@ def launch():
     layout=combo('Patch layout',['Classic','Spotted'])
     tail=combo('Tail',tails('Ginger'))
     tail.current(3)
-    direction=combo('Facing',['Right','Left'])
+    direction=combo('Facing',['Right','Left','Front','Back'])
     left=combo('Left eye',eyes)
     right=combo('Right eye',eyes)
     ttk.Button(panel,text='Randomize',command=shuffle).pack(fill='x',pady=(20,6))

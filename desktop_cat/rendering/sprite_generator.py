@@ -129,15 +129,15 @@ def body(dst,base,coat,style):
         marks=[(other,[(26,28,59,54),(48,24,69,46)]),('Black',[(10,29,36,58),(15,45,29,66)])] if style==1 else [('Black',[(27,28,54,49),(40,44,50,54)]),(other,[(11,46,29,65),(52,35,68,57)])]
     paint(dst,a,base,marks)
 
-def relaxed_eye(d,eye):
-    dark,light=eyes[eye]
-    # Rounded upper lid, open lower rim and a broad pupil looking forward.
-    d.ellipse((74,25,82,33),'#291c30')
-    d.ellipse((75,27,81,33),dark)
-    d.ellipse((76,30,81,33),light)
-    d.ellipse((77,26,81,31),'#21182a')
-    d.rectangle((76,27,77,28),'#fffdf5')
-    d.point((80,32),'#fff1d1')
+def relaxed_eye(d, eye, x=78, y=29):
+    dark, light = eyes[eye]
+    # Same lid, iris, forward gaze and catchlights for every visible eye.
+    d.ellipse((x-4, y-4, x+4, y+4), '#291c30')
+    d.ellipse((x-3, y-2, x+3, y+4), dark)
+    d.ellipse((x-2, y+1, x+3, y+4), light)
+    d.ellipse((x-1, y-3, x+3, y+2), '#21182a')
+    d.rectangle((x-2, y-2, x-1, y-1), '#fffdf5')
+    d.point((x+2, y+3), '#fff1d1')
 
 def head(dst,base,coat,style,eye):
     a,d=layer()
@@ -180,15 +180,22 @@ def _render(coat,eye,tail,style):
     base=coats[coat][-1]
     draw_tail(dst,tails(coat)[tail])
     body(dst,base,coat,style)
-    profile=Image.new('RGBA',dst.size)
-    head(profile,base,coat,style,eye)
-    # Keep the outside contour and soften the interior edge along the neck.
-    for x in range(52,79):
-        for y in range(31,47):
-            if profile.getpixel((x,y))[:3]==rgb(outline) and dst.getpixel((x,y-4))[3] and dst.getpixel((x,y-4))[:3]!=rgb(outline):
-                profile.putpixel((x,y),(0,0,0,0))
-    dst.alpha_composite(profile,(0,-4))
+    profile_head(dst, base, coat, style, eye, 0, -4)
     return dst
+
+
+def profile_head(dst, base, coat, style, eye, dx, dy):
+    profile = Image.new('RGBA', dst.size)
+    head(profile, base, coat, style, eye)
+    # Let the cheek overlap the neck without drawing a collar.
+    ink = rgb(outline)
+    for x in range(52, 82):
+        for y in range(31, 47):
+            below = dst.getpixel((x + dx, y + dy))
+            if profile.getpixel((x, y))[:3] == ink and below[3] and below[:3] != ink:
+                profile.putpixel((x, y), (0, 0, 0, 0))
+    dst.alpha_composite(profile, (dx, dy))
+
 
 def render(coat='Ginger',left='Green',right=None,tail=None,style=1,facing="Right",pose="Standing"):
     """Return an independent 96x96 RGBA image. Eye names refer to the cat's sides."""
@@ -198,14 +205,19 @@ def render(coat='Ginger',left='Green',right=None,tail=None,style=1,facing="Right
     if tail is None: tail=list(tails(coat))[-1] if coat in ('Ginger','Gray tabby') else next(iter(tails(coat)))
     if tail not in tails(coat): raise ValueError('Tail incompatible with coat')
     if style not in (1,2): raise ValueError('Unknown patch layout')
-    if facing not in ('Right','Left'): raise ValueError('Unknown direction')
+    if facing not in ('Right', 'Left', 'Front', 'Back'):
+        raise ValueError('Unknown direction')
+    if pose not in ('Standing', 'Sitting'):
+        raise ValueError('Unknown pose')
+    if facing in ('Front', 'Back'):
+        from .idle import straight_view
+        back = facing == 'Back'
+        return straight_view(coat, None if back else left, None if back else right,
+                             tail, style, pose == 'Sitting', back).copy()
+    eye = right if facing == 'Right' else left
     if pose == 'Sitting':
         from .sitting import seated
-        # The head faces the viewer even when the body changes direction.
-        near, far = (right, left) if facing == 'Right' else (left, right)
-        profile = seated(coat, near, far, tail, style)
-    elif pose == 'Standing':
-        profile=_render(coat,right if facing=='Right' else left,tail,style)
+        profile = seated(coat, eye, tail, style)
     else:
-        raise ValueError('Unknown pose')
-    return profile.copy() if facing=='Right' else profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        profile = _render(coat, eye, tail, style)
+    return profile.copy() if facing == 'Right' else profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)

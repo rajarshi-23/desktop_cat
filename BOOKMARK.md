@@ -1,12 +1,13 @@
 # Desktop Cat | Resume here
 
-**M1 remains open. Review the new static sitting pose on `feature/sprite-polish`.**
-Use the Pose selector in Cat Studio or compare [sitting at 1x](previews/sitting_desktops.png) and [3x](previews/sitting_coats.png) with [standing at 1x](previews/standing_desktops.png) and [3x](previews/standing_coats.png). Get owner feedback on the idle pose and explicit standing approval before M2.
+**M1 remains open on `feature/sprite-polish`. Review [eight idle views](previews/idle_views.png).**
+Each coat shows sitting above standing, ordered Front, Back, Left, Right. Check the [sitting profiles](previews/sitting_coats.png) against [standing](previews/standing_coats.png). Get owner approval before M2.
 
 ## Checkpoint | 2026-12-27
 
-- [Compare the first sitting pose](previews/sitting_comparison.png) from `144fb90` with the revised [renderer](desktop_cat/rendering/sitting.py). Check the angled gaze, fuller cheeks, folded hind leg and staggered front paws. Standing previews are unchanged.
-- Seven unit tests passed (750 configurations per pose in both directions). Refreshed previews and reviewed at 1x and 3x. `git diff --check` passed. Earlier desktop smoke covered switching and PNG export.
+- The first two rows of private `references/black cat with text reference.png` inspired four static directions. Both poses share the profile head and eye design. The older three-quarter sit is in `521d24b`. Standing previews are unchanged.
+- Cat Studio exports the selected pose and direction. Preview generation also produces transparent [ginger](previews/idle_ginger.png) and [black](previews/idle_black.png) sheets, 96 px per cell.
+- Eight unit tests passed. Checked 750 configurations across both poses and all four directions with tests and a separate front/back sweep. Desktop smoke verified all eight exports. Reviewed actual size and enlarged. `git diff --check` passed.
 
 ## Quick start
 

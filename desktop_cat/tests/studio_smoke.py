@@ -8,25 +8,31 @@ def test(root):
     root.update()
     panel, canvas = root.winfo_children()
     buttons=[w for w in panel.winfo_children() if isinstance(w,ttk.Button)]
-    pose = next(w for w in panel.winfo_children() if isinstance(w, ttk.Combobox))
+    boxes = [w for w in panel.winfo_children() if isinstance(w, ttk.Combobox)]
+    pose = boxes[0]
+    facing = next(box for box in boxes if 'Front' in box['values'])
     buttons[0].invoke()
     with TemporaryDirectory() as folder:
         dest=Path(folder)/'test.png'
         def save_path(**kw):
-            assert kw['initialfile'].endswith('_' + pose.get().lower() + '_96.png')
+            assert kw['initialfile'].endswith('_' + pose.get().lower() + '_' + facing.get().lower() + '_96.png')
             return str(dest)
         filedialog.asksaveasfilename = save_path
-        standing = canvas.cat.copy()
+        frames = set()
         for name in ('Standing', 'Sitting'):
             pose.set(name)
             pose.event_generate('<<ComboboxSelected>>')
-            root.update()
-            assert name in root.title()
-            buttons[1].invoke()
-            with Image.open(dest) as exported:
-                assert exported.size == (96, 96) and exported.mode == 'RGBA'
-                assert exported.tobytes() == canvas.cat.tobytes()
-                assert (exported.tobytes() == standing.tobytes()) == (name == 'Standing')
+            for view in ('Front', 'Back', 'Left', 'Right'):
+                facing.set(view)
+                facing.event_generate('<<ComboboxSelected>>')
+                root.update()
+                assert name in root.title()
+                buttons[1].invoke()
+                with Image.open(dest) as exported:
+                    assert exported.size == (96, 96) and exported.mode == 'RGBA'
+                    assert exported.tobytes() == canvas.cat.tobytes()
+                    frames.add(exported.tobytes())
+        assert len(frames) == 8
     root.destroy()
 if __name__ == "__main__":
     tk.Tk.mainloop=test
