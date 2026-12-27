@@ -1,13 +1,12 @@
 # Desktop Cat | Resume here
 
 **Paused at M1. The 96 px standing sprite is a candidate awaiting owner approval.**
-Resume on `feature/sprite-polish`. Review [the updated coats](previews/standing_coats.png) at 1x on light and dark backgrounds, then zoom in. Keep the chonky silhouette, clear four-paw stance, soft sideways gaze and curved patches. Wait for owner feedback before further art changes or starting animation.
+Resume on `feature/sprite-polish`. Review [both directions at 1x](previews/standing_desktops.png) and [all coats at 3x](previews/standing_coats.png). Check the black cat's far legs and tail on dark backgrounds. Wait for owner approval before M2.
 
 ## Checkpoint | 2026-12-27
 
-- Fixed one stray white pixel at (54, 30) on the neck of each right-facing classic black-and-white and calico cat. Only the two corresponding 3 x 3 blocks changed in the enlarged preview.
-- All three unit tests passed, including the new regression test and 750 configurations in both directions. `git diff --check` passed.
-- The renderer, regression test, updated preview and this bookmark are uncommitted locally. Check `git status -sb` and preserve these edits. Last commit at handoff was `24d4f18`.
+- `bfcb6ba` preserves the nape fix and prior palette. Lifted black fur shadows and highlights, including patches and tails. Added the light and dark sheet to `python -m tools.preview` and reviewed both sheets.
+- Three tests passed, covering 750 configurations in both directions. A pixel comparison across 150 distinct right-facing profiles confirmed unchanged alpha and only black palette substitutions. `git diff --check` passed.
 
 ## Quick start
 

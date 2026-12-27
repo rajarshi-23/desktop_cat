@@ -8,7 +8,8 @@ Check each item after verification. The first milestone stays open until the own
 - [x] Implement the standing profile, softer eye, raised neck and curved coat patches.
 - [x] Support both directions, independent eye colors, compatible tails and PNG export.
 - [x] Verify 750 configurations in both directions and test export.
-- [ ] Review at 1x against light and dark backgrounds. Refine the silhouette, expression and coat edges guided by owner feedback.
+- [x] Review at 1x against light and dark backgrounds. Refine black fur contrast and clean up classic nape patches.
+- [ ] Address any remaining owner feedback on silhouette, expression and coat edges.
 - [ ] Obtain explicit owner approval and record the approved preview and commit.
 
 ## M2 | Motion
