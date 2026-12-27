@@ -6,13 +6,33 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 def test(root):
     root.update()
-    buttons=[w for w in root.winfo_children()[0].winfo_children() if isinstance(w,ttk.Button)]
+    panel, canvas = root.winfo_children()
+    buttons=[w for w in panel.winfo_children() if isinstance(w,ttk.Button)]
+    boxes = [w for w in panel.winfo_children() if isinstance(w, ttk.Combobox)]
+    pose = boxes[0]
+    facing = next(box for box in boxes if 'Front' in box['values'])
     buttons[0].invoke()
     with TemporaryDirectory() as folder:
         dest=Path(folder)/'test.png'
-        filedialog.asksaveasfilename=lambda **kw:str(dest)
-        buttons[1].invoke()
-        assert Image.open(dest).size==(96,96)
+        def save_path(**kw):
+            assert kw['initialfile'].endswith('_' + pose.get().lower() + '_' + facing.get().lower() + '_96.png')
+            return str(dest)
+        filedialog.asksaveasfilename = save_path
+        frames = set()
+        for name in ('Standing', 'Sitting'):
+            pose.set(name)
+            pose.event_generate('<<ComboboxSelected>>')
+            for view in ('Front', 'Back', 'Left', 'Right'):
+                facing.set(view)
+                facing.event_generate('<<ComboboxSelected>>')
+                root.update()
+                assert name in root.title()
+                buttons[1].invoke()
+                with Image.open(dest) as exported:
+                    assert exported.size == (96, 96) and exported.mode == 'RGBA'
+                    assert exported.tobytes() == canvas.cat.tobytes()
+                    frames.add(exported.tobytes())
+        assert len(frames) == 8
     root.destroy()
 if __name__ == "__main__":
     tk.Tk.mainloop=test
