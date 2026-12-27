@@ -40,11 +40,16 @@ class SpriteTests(unittest.TestCase):
                                 self.assertEqual(b, swapped.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
 
     def test_sitting_eyes_stay_on_cats_own_sides(self):
-        for facing, center in (("Right", 60), ("Left", 35)):
+        for facing, amber_x, blue_x in (("Right", 53, 72), ("Left", 23, 42)):
             cat = render(left="Blue", right="Amber", facing=facing, pose="Sitting")
-            for offset, color in ((-9, "Amber"), (9, "Blue")):
-                self.assertEqual(cat.getpixel((center + offset, 31)),
+            for x, color in ((amber_x, "Amber"), (blue_x, "Blue")):
+                self.assertEqual(cat.getpixel((x, 34)),
                                  ImageColor.getcolor(eyes[color][1], "RGBA"))
+
+    def test_sitting_paws_are_staggered(self):
+        alpha = render(pose="Sitting").getchannel("A")
+        self.assertEqual([alpha.crop((x, 0, x + 1, 96)).getbbox()[3] - 1
+                          for x in (42, 56, 69)], [87, 89, 87])
 
     def test_unknown_pose(self):
         with self.assertRaises(ValueError):

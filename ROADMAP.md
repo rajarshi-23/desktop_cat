@@ -10,6 +10,7 @@ Check each item after verification. The first milestone stays open until the own
 - [x] Verify 750 configurations in both directions and test export.
 - [x] Review at 1x against light and dark backgrounds. Refine black fur contrast and clean up classic nape patches.
 - [x] Prototype a static sitting pose for idle and verify pose selection and PNG export in Cat Studio.
+- [x] Refine the sitting expression and leg placement. Save a [before and after comparison](previews/sitting_comparison.png) for owner review.
 - [ ] Address any remaining owner feedback on silhouette, expression and coat edges.
 - [ ] Obtain explicit owner approval and record the approved preview and commit.
 

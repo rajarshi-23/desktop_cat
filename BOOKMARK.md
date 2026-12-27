@@ -5,8 +5,8 @@ Use the Pose selector in Cat Studio or compare [sitting at 1x](previews/sitting_
 
 ## Checkpoint | 2026-12-27
 
-- [Sitting](desktop_cat/rendering/sitting.py) uses the seated examples in private `references/example_poses_low_res.png`. The body turns while the face looks ahead. Both eyes retain the cat's own left and right colors. Standing previews match `dc72532`.
-- Six unit tests passed (750 configurations per pose in both directions). Desktop smoke verified pose switching and exported PNG pixels. Refreshed previews and reviewed at 1x and 3x, including a separate spotted coat check. `git diff --check` passed.
+- [Compare the first sitting pose](previews/sitting_comparison.png) from `144fb90` with the revised [renderer](desktop_cat/rendering/sitting.py). Check the angled gaze, fuller cheeks, folded hind leg and staggered front paws. Standing previews are unchanged.
+- Seven unit tests passed (750 configurations per pose in both directions). Refreshed previews and reviewed at 1x and 3x. `git diff --check` passed. Earlier desktop smoke covered switching and PNG export.
 
 ## Quick start
 
