@@ -19,7 +19,7 @@ def body(dst,base,coat,style):
     paint(dst,a,base)
     a,d=layer()
     trunk(d)
-    fixed_legs(d)
+    near_legs(d)
     finish(dst,a,d,base,coat,style)
 
 
@@ -34,23 +34,35 @@ def trunk(d):
     d.ellipse((43,49,56,60),3)
 
 
-def fixed_legs(d):
-    # A forward knee and a rearward hock.
+def near_legs(d, rear=(17, 0), front=(58, 0)):
+    """Keep the idle shoulder and thigh, tapering each leg toward its moving paw."""
+    x, lift = rear
+    reach = x - 17
+    knee = reach // 3
+    hock = round(reach * 0.8) - lift // 2
+    # A broad thigh rolls into the hock behind the knee.
     d.ellipse((17,39,42,68),1)
-    d.polygon([(19,51),(38,56),(33,68),(23,75),(24,85),(17,85),(14,72),(18,63)],1)
+    d.polygon([(19,51), (38,56), (33+knee,68-lift//2), (23+hock,75-lift),
+               (x+7,85-lift), (x,85-lift), (14+hock,72-lift), (18+knee,63)], 1)
     d.ellipse((17,39,40,65),3)
-    d.polygon([(19,55),(32,63),(28,68),(20,74),(21,84),(17,84),(15,72),(19,62)],3)
+    d.polygon([(19,55), (32+knee,63), (28+knee,68-lift//2), (20+hock,74-lift),
+               (x+4,84-lift), (x,84-lift), (15+hock,72-lift), (19+knee,62)], 3)
     d.arc((18,40,40,60),187,269,4,2)
-    # Near shoulder, chest and straight foreleg.
-    # Taper the bib over the shoulder, then carry the weight into the paw.
+
+    x, lift = front
+    reach = x - 58
+    elbow = round(reach * 0.3)
+    wrist = round(reach * 0.7) - lift // 2
     d.ellipse((55,32,77,60),5)
     d.ellipse((50,38,69,64),3)
-    d.polygon([(53,57),(69,54),(66,65),(65,76),(67,84),(58,84),(56,69)],1)
-    d.polygon([(54,50),(69,49),(65,64),(63,74),(65,82),(59,82),(57,68)],3)
+    d.polygon([(53,57), (69,54), (66+elbow,65), (65+wrist,76-lift),
+               (x+9,84-lift), (x,84-lift), (56+elbow,69-lift//2)], 1)
+    d.polygon([(54,50), (69,49), (65+elbow,64), (63+wrist,74-lift),
+               (x+7,82-lift), (x+1,82-lift), (57+elbow,68-lift//2)], 3)
     d.polygon([(71,37),(78,37),(76,48),(73,53),(73,50),(69,55),(70,48)],6)
     d.arc((51,41,70,66),147,211,2,1)
-    for x in (17,58):
-        paw(d, x, 0)
+    paw(d, *rear)
+    paw(d, *front)
 
 
 def paw(d, x, lift):

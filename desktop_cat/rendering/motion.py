@@ -8,7 +8,7 @@ from .layers import layer, paint
 from .palette import coats, tails
 from .sitting import seated
 from .sprite_generator import validate
-from .standing import finish, paw, standing, trunk
+from .standing import finish, near_legs, paw, standing, trunk
 from .tail_shapes import draw_tail
 
 STEP = 6
@@ -49,19 +49,22 @@ def leg(d, hind, far, x, lift, drop=0):
 
 def walk(dst, base, coat, style, frame):
     a, d = layer()
-    for hind in (True, False):
-        leg(d, hind, True, *foot(frame, hind, True))
+    rear = foot(frame, True, True)
+    front = foot(frame, False, True)
+    x, lift = rear
+    hock = max(20, x - 3 - lift // 2)
+    d.polygon([(23,54), (45,56), (hock+6,76-lift), (x+7,83-lift),
+               (x,85-lift), (hock-4,74-lift), (21,63)], 1)
+    x, lift = front
+    wrist = (x+62)//2 - lift
+    d.polygon([(56,52), (75,48), (wrist+8,71-lift), (x+7,83-lift),
+               (x,83-lift), (wrist-1,71-lift)], 1)
+    for x, lift in (rear, front):
+        d.rounded_rectangle((x,82-lift,x+10,86-lift), 2, 2)
     paint(dst, a, base)
     a, d = layer()
     trunk(d)
-    leg(d, True, False, *foot(frame, True, False))
-    d.ellipse((17, 39, 42, 66), 3)
-    d.arc((18, 40, 40, 60), 187, 269, 4, 2)
-    leg(d, False, False, *foot(frame, False, False))
-    d.ellipse((55, 32, 77, 60), 5)
-    d.ellipse((50, 38, 69, 64), 3)
-    d.polygon([(71,37),(78,37),(76,48),(73,53),(73,50),(69,55),(70,48)], 6)
-    d.arc((51, 41, 70, 66), 147, 211, 2, 1)
+    near_legs(d, foot(frame, True, False), foot(frame, False, False))
     finish(dst, a, d, base, coat, style)
 
 

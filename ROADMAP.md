@@ -23,6 +23,7 @@ Check each item after verification.
 ## M2 | Motion
 
 - [x] Build a [frame preview](previews/motion/frames.png) and try a six-frame side walk in both directions. Check for sliding paws during travel and coat continuity across the loop.
+- [x] Match the walking shoulder and haunch to the idle profile. [Compare both passes](previews/comparisons/walk_legs.png).
 - [x] Animate sitting down and standing up. Review the [full loop](previews/motion/sequence.gif) with walk, stop, sit, rise and leave sequence.
 - [x] Add occasional blinks and gentle tail movement while sitting and standing.
 - [x] Support launching the app directly from `desktop_cat/` without first switching to `side_project/`. Verify imports and file paths, then update the launch instructions.
