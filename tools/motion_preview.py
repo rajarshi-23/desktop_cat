@@ -3,7 +3,24 @@ from PIL import Image, ImageDraw
 
 from desktop_cat.rendering import motion
 from desktop_cat.rendering.motion import STEP
-from desktop_cat.rendering.patrol import patrol
+from desktop_cat.rendering.patrol import TURN_MS, patrol
+from desktop_cat.rendering.turn import turn
+
+
+def turn_preview(folder):
+    sheet = Image.new('RGB', (864, 192), '#fbf7ef')
+    frames = []
+    for row, facing in enumerate(('Left', 'Right')):
+        for f in range(9):
+            cat = turn(f, facing)
+            sheet.paste(cat, (96*f, 96*row), cat)
+            if f < 8:
+                tile = Image.new('RGB', (112, 112), '#dcebe8')
+                tile.paste(cat, (8, 8), cat)
+                frames.append(tile.resize((336, 336), Image.Resampling.NEAREST))
+    sheet.save(folder / 'turn.png')
+    frames[0].save(folder / 'turn.gif', save_all=True, append_images=frames[1:],
+                   duration=[500, *TURN_MS[1:-1]]*2, loop=0)
 
 
 def ginger_walk(folder):
@@ -66,3 +83,4 @@ def preview_motion(folder):
     board.resize((1152, 768), Image.Resampling.NEAREST).save(folder / 'frames_2x.png')
     playback(folder)
     ginger_walk(folder)
+    turn_preview(folder)

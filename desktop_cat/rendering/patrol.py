@@ -1,6 +1,8 @@
 """A single round trip between two screen positions, in native pixels."""
-from . import motion, render
-from .motion import STEP
+from .motion import STEP, motion
+from .turn import turn
+
+TURN_MS = (120, 80, 80, 80, 130, 80, 80, 80, 100)
 
 
 def patrol(width):
@@ -15,5 +17,5 @@ def patrol(width):
     ):
         for i, x in enumerate(range(start, end, delta)):
             yield x, motion('Walk', i % 6, facing=facing), 100
-        yield end, motion('Standing', facing=facing), 180
-        yield end, render(facing='Front'), 300
+        for frame, delay in enumerate(TURN_MS):
+            yield end, turn(frame, facing), delay

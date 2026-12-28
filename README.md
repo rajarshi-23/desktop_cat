@@ -16,6 +16,8 @@ Watch the [animation loop](previews/motion/sequence.gif) or inspect the [frames]
 
 Watch [Ginger walk](previews/motion/ginger_walk.gif) or run `python -m desktop_cat.ui.ginger_walk` from the project root on Windows. Ginger walks along the bottom of the primary work area in an always-on-top window. Click Ginger to close the preview.
 
+Preview the [standing turn](previews/motion/turn.gif) or [both frame rows](previews/motion/turn.png). Use `from desktop_cat.rendering import turn` and call `turn(frame, facing="Left")` for frames 0 through 8. The starting direction can also be `"Right"`. Frame 4 is the approved front pose.
+
 Use `from desktop_cat.rendering import motion`. [motion.py](desktop_cat/rendering/motion.py) accepts the same coat, eye, style and tail options as `render` for Left and Right. For `motion("Walk", frame)`, cycle through 0 to 5 and move six pixels in the facing direction per frame. For `motion("Sit", frame)`, play 0 to 4 and move two pixels per frame to hold the forepaw in place. Reverse both to rise. Use `motion("Sitting", blink=True, sway=2)` or `"Standing"` for idle frames. Sway ranges from -4 to 4.
 
 ## Follow one sprite through the code
