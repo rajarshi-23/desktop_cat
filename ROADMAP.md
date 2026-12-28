@@ -22,9 +22,10 @@ Check each item after verification.
 
 ## M2 | Motion
 
+- [ ] Build a frame preview and try a six-frame side walk in both directions. Check for sliding paws during travel and coat continuity across the loop.
+- [ ] Animate sitting down and standing up. Review the full walk, stop, sit, rise and leave sequence.
+- [ ] Add occasional blinks and gentle tail movement while sitting and standing.
 - [ ] Support launching the app directly from `desktop_cat/` without first switching to `side_project/`. Verify imports and file paths, then update the launch instructions.
-- [ ] Build a frame preview and a walk cycle with grounded paws.
-- [ ] Animate transitions between standing and sitting, blinks and tail movement. Check coat continuity in both directions.
 
 ## M3 | Windows companion
 

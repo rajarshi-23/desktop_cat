@@ -1,6 +1,6 @@
 # Desktop Cat | Resume here
 
-**M1 complete.** The owner approved [all eight idle views](previews/idle/idle_views.png) at `6e34240` on 2026-12-28. Next, publish `feature/sprite-polish` and open a pull request into `main`. After the owner merges it, update local `main` and create `feature/animations` for M2. Black coat lightening is deferred.
+**M2 | Motion** is active on `feature/animations`, tracking `origin/feature/animations`. M1 merged via PR #1 at `fdb229e`. Start with a frame preview and the six-frame side walk from the private reference (rows “Walk right” and “Walk left”). Compare against the [approved idle views](previews/idle/idle_views.png). Black coat lightening is deferred.
 
 ## Checkpoint | 2026-12-28
 
