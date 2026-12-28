@@ -8,6 +8,14 @@ Cat Studio builds a transparent 96 x 96 pixel cat from drawing instructions. Cho
 
 Use PowerShell in the folder containing this README. On a fresh setup with Python and Tkinter, install Pillow with `python -m pip install -r requirements.txt`. Start the editor with `python -m desktop_cat.main`.
 
+From inside `desktop_cat/`, run `python main.py`.
+
+## Side motion
+
+Watch the [animation loop](previews/motion/sequence.gif) or inspect the [frames](previews/motion/frames_2x.png). Each coat has a walk row followed by the sit transition and blink. Playback is currently in the preview only.
+
+Use `from desktop_cat.rendering import motion`. [motion.py](desktop_cat/rendering/motion.py) accepts the same coat, eye, style and tail options as `render` for Left and Right. For `motion("Walk", frame)`, cycle through 0 to 5 and move six pixels in the facing direction per frame. For `motion("Sit", frame)`, play 0 to 4 and move two pixels per frame to hold the forepaw in place. Reverse both to rise. Use `motion("Sitting", blink=True, sway=2)` or `"Standing"` for idle frames. Sway ranges from -4 to 4.
+
 ## Follow one sprite through the code
 
 1. [main.py](desktop_cat/main.py) calls `launch()` in [ui/studio.py](desktop_cat/ui/studio.py). The Studio class builds the controls. Every selection calls `refresh()`.
@@ -52,7 +60,7 @@ Run `python -m tools.preview` to rebuild current previews with [tools/preview.py
 
 | Command | Coverage |
 | --- | --- |
-| `python -m unittest discover` | [test_sprite.py](desktop_cat/tests/test_sprite.py) checks dimensions, pose details, eyes, mirroring and invalid choices |
+| `python -m unittest discover` | [test_sprite.py](desktop_cat/tests/test_sprite.py) checks idle poses and [test_motion.py](desktop_cat/tests/test_motion.py) checks contact, frame bounds, eyes, mirroring and transitions |
 | `python -m desktop_cat.tests.studio_smoke` | [studio_smoke.py](desktop_cat/tests/studio_smoke.py) opens the editor on a desktop and compares all eight exported PNGs with the selected images |
 
 ## Other folders

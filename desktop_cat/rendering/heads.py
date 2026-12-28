@@ -6,6 +6,9 @@ from .layers import layer, paint, rgb
 
 
 def relaxed_eye(d, eye, x=78, y=29):
+    if eye is None:
+        d.line([(x-4, y), (x-2, y+2), (x+2, y+2), (x+4, y)], '#21182a', 2)
+        return
     dark, light = eyes[eye]
     # Same lid, iris, forward gaze and catchlights for every visible eye.
     d.ellipse((x-4, y-4, x+4, y+4), '#291c30')

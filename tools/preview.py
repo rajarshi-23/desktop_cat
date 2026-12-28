@@ -1,6 +1,7 @@
 """Regenerate current previews. Historical comparisons are kept separately."""
 from pathlib import Path
 
+from .motion_preview import preview_motion
 from PIL import Image, ImageDraw
 from desktop_cat.rendering import POSES, coats, eyes, render
 from desktop_cat.rendering.palette import outline
@@ -66,6 +67,7 @@ def idle_preview():
 def main():
     for folder in ('standing', 'sitting', 'idle'):
         (PREVIEWS / folder).mkdir(parents=True, exist_ok=True)
+    preview_motion(PREVIEWS / 'motion')
     idle_preview()
     white_sitting_preview('sitting_white.png', [('White', 'Blue', 1)])
     for style, name in ((1, 'classic'), (2, 'spotted')):

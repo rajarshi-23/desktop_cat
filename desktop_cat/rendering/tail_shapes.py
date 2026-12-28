@@ -19,25 +19,27 @@ def tail_curve(segments):
     return a.filter(ImageFilter.MedianFilter(3))
 
 
-def draw_tail(dst,choice):
+def draw_tail(dst,choice,sway=0,fold=0):
     color,pattern=choice
-    a=tail_curve([[(28,50),(1,48),(2,22),(14,16)],
-                  [(14,16),(17,13),(22,12),(26,13)]])
+    x, y = 14-fold, 16+11*fold
+    a=tail_curve([[(28+fold,50+8*fold),(1+3*fold,48+9*fold),(2+fold,22+13*fold),(x,y)],
+                  [(x,y),(x+3-fold,y-3),(22-2*fold,12+sway+10*fold),(26-4*fold,13+sway+9*fold)]])
     d=ImageDraw.Draw(a)
     clip=a.copy()
     if pattern in ('both','rings'):
         for box in [(-1,22,18,31),(0,29,21,39),(9,32,26,47)]:
-            d.arc(box,20,166,2,4)
-    d.arc((6,11,35,38),186,263,4,2)
+            u,v,w,h = box
+            d.arc((u,v+10*fold,w,h+10*fold),20,166,2,4)
+    d.arc((6,11+10*fold,35,38+10*fold),186,263,4,2)
     a.paste(0,mask=clip.point([255]+[0]*255))
-    tip=[('White',[(10,4,34,18),(9,11,18,20)])] if pattern in ('both','tip') else []
+    tip=[('White',[(10-fold,4+sway+9*fold,34,18+sway+10*fold),(9-fold,11+11*fold,18,20+11*fold)])] if pattern in ('both','tip') else []
     paint(dst,a,color,tip)
 
 
-def curled_tail(dst, choice):
+def curled_tail(dst, choice, sway=0):
     color, pattern = choice
     a = tail_curve([[(33, 81), (15, 85), (5, 74), (9, 62)],
-                    [(9, 62), (10, 58), (13, 56), (12, 51)]])
+                    [(9, 62), (10, 58), (13+sway, 56), (12+sway, 51)]])
     clip = a.copy()
     d = ImageDraw.Draw(a)
     if pattern in ('rings', 'both'):
@@ -45,7 +47,7 @@ def curled_tail(dst, choice):
             d.line((x - 2, y, x + 8, y + (3 if y == 61 else -4)), 2, 3)
     d.arc((6, 52, 37, 82), 166, 235, 4, 2)
     a.paste(0, mask=clip.point([255] + [0] * 255))
-    tip = [('White', [(6, 44, 22, 60)])] if pattern in ('tip', 'both') else []
+    tip = [('White', [(6+sway, 44, 22+sway, 60)])] if pattern in ('tip', 'both') else []
     paint(dst, a, color, tip)
 
 
