@@ -12,7 +12,9 @@ From inside `desktop_cat/`, run `python main.py`.
 
 ## Side motion
 
-Watch the [animation loop](previews/motion/sequence.gif) or inspect the [frames](previews/motion/frames_2x.png). Each coat has a walk row followed by the sit transition and blink. Playback is currently in the preview only.
+Watch the [animation loop](previews/motion/sequence.gif) or inspect the [frames](previews/motion/frames_2x.png). Each coat has a walk row followed by the sit transition and blink. Cat Studio displays static poses.
+
+Watch [Ginger walk](previews/motion/ginger_walk.gif) or run `python -m desktop_cat.ui.ginger_walk` from the project root on Windows. Ginger walks along the bottom of the primary work area in an always-on-top window. Click Ginger to close the preview.
 
 Use `from desktop_cat.rendering import motion`. [motion.py](desktop_cat/rendering/motion.py) accepts the same coat, eye, style and tail options as `render` for Left and Right. For `motion("Walk", frame)`, cycle through 0 to 5 and move six pixels in the facing direction per frame. For `motion("Sit", frame)`, play 0 to 4 and move two pixels per frame to hold the forepaw in place. Reverse both to rise. Use `motion("Sitting", blink=True, sway=2)` or `"Standing"` for idle frames. Sway ranges from -4 to 4.
 

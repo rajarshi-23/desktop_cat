@@ -27,6 +27,7 @@ Check each item after verification.
 - [x] Animate sitting down and standing up. Review the [full loop](previews/motion/sequence.gif) with walk, stop, sit, rise and leave sequence.
 - [x] Add occasional blinks and gentle tail movement while sitting and standing.
 - [x] Support launching the app directly from `desktop_cat/` without first switching to `side_project/`. Verify imports and file paths, then update the launch instructions.
+- [x] Preview the chosen walk with [Ginger alone](previews/motion/ginger_walk.gif) and test a standalone Windows desktop loop.
 
 ## M3 | Windows companion
 

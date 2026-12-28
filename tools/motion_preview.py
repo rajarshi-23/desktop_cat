@@ -3,6 +3,19 @@ from PIL import Image, ImageDraw
 
 from desktop_cat.rendering import motion
 from desktop_cat.rendering.motion import STEP
+from desktop_cat.rendering.patrol import patrol
+
+
+def ginger_walk(folder):
+    frames, durations = [], []
+    for x, cat, duration in patrol(528):
+        board = Image.new('RGB', (560, 144), '#dcebe8')
+        board.paste('#aacbc6', (0, 114, 560, 144))
+        board.paste(cat, (16+x, 24), cat)
+        frames.append(board)
+        durations.append(duration)
+    frames[0].save(folder / 'ginger_walk.gif', save_all=True, append_images=frames[1:],
+                   duration=durations, loop=0)
 
 
 def sequence():
@@ -52,3 +65,4 @@ def preview_motion(folder):
     board.save(folder / 'frames.png')
     board.resize((1152, 768), Image.Resampling.NEAREST).save(folder / 'frames_2x.png')
     playback(folder)
+    ginger_walk(folder)
