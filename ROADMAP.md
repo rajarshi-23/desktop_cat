@@ -22,6 +22,7 @@ Check each item after verification.
 
 ## M2 | Motion
 
+- [ ] Support launching the app directly from `desktop_cat/` without first switching to `side_project/`. Verify imports and file paths, then update the launch instructions.
 - [ ] Build a frame preview and a walk cycle with grounded paws.
 - [ ] Animate transitions between standing and sitting, blinks and tail movement. Check coat continuity in both directions.
 
@@ -44,4 +45,5 @@ Check each item after verification.
 
 - [ ] Save the cat profile locally and add tray controls, monitor selection and optional startup.
 - [ ] Measure idle resource use and verify fullscreen behaviour.
-- [ ] Package a Windows executable and test on a clean machine.
+- [ ] Keep previews, historical comparisons and development files in the GitHub repository for backup.
+- [ ] Package only the Windows desktop executable and `README.md` in the release download. Verify the contents and test the app on a clean machine.
