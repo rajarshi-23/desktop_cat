@@ -4,17 +4,20 @@ Cat Studio builds a transparent 96 x 96 pixel cat from drawing instructions. Cho
 
 ![Idle views](previews/idle/idle_views.png)
 
-## Run from the project root
+## Run Desktop Cat
 
-Use PowerShell in the folder containing this README. On a fresh setup with Python and Tkinter, install Pillow with `python -m pip install -r requirements.txt`. Start the editor with `python -m desktop_cat.main`.
+Open PowerShell in `desktop_cat/`. With Python and Tkinter installed, run `python -m pip install -r ../requirements.txt` once to install Pillow.
 
-From inside `desktop_cat/`, run `python main.py`.
+| Start | Inside `desktop_cat/` | From the repository root |
+| --- | --- | --- |
+| Cat Studio | `python main.py` | `python -m desktop_cat.main` |
+| Ginger on Windows | `python main.py --walk` | `python -m desktop_cat.main --walk` |
 
 ## Side motion
 
 Watch the [animation loop](previews/motion/sequence.gif) or inspect the [frames](previews/motion/frames_2x.png). Each coat has a walk row followed by the sit transition and blink. Cat Studio displays static poses.
 
-Watch [Ginger walk](previews/motion/ginger_walk.gif) or run `python -m desktop_cat.ui.ginger_walk` from the project root on Windows. Ginger walks along the bottom of the primary work area in an always-on-top window. Click Ginger to close the preview.
+Watch [Ginger walk](previews/motion/ginger_walk.gif) or use the Windows command above. Ginger walks along the bottom of the primary work area in an always-on-top window. Click Ginger to close the preview.
 
 Preview the [standing turn](previews/motion/turn.gif) or [both frame rows](previews/motion/turn.png). Use `from desktop_cat.rendering import turn` and call `turn(frame, facing="Left")` for frames 0 through 8. The starting direction can also be `"Right"`. Frame 4 is the approved front pose.
 
@@ -56,7 +59,7 @@ For example, adjust the spacing of the seated front paws in `idle.legs()`. To ch
 
 ## Previews and checks
 
-Run `python -m tools.preview` to rebuild current previews with [tools/preview.py](tools/preview.py).
+Run the commands in this section from the repository root. Use `python -m tools.preview` to rebuild current previews with [tools/preview.py](tools/preview.py).
 
 - [idle/](previews/idle/) holds the overview and two transparent sheets. Rows are sitting then standing. Columns are front, back, left and right.
 - [sitting/](previews/sitting/) and [standing/](previews/standing/) hold coat grids, desktop previews and native size examples. Sitting also includes white background checks.

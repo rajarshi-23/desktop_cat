@@ -23,11 +23,11 @@
 
 - On 2027-01-01 verified five distinct sit frames, idle endpoints and closed eyes for all six coats on both sides. Checked Ginger's idle and transition pixels in the full GIF, including four blinks.
 - Previous checks passed 18 unit tests, Studio exports, desktop turns and restart. All 144 walking frames matched the previous loop. Keep the transparent 96 x 96 canvas and paw baseline at row 89.
-- Run `python -m desktop_cat.ui.ginger_walk` from the root for the Windows demo. Click Ginger to quit. See `tools/motion_preview.py` for timing.
+- Verified both launches inside `desktop_cat/`, 18 unit tests and the Studio export smoke test. Click Ginger to quit. See `tools/motion_preview.py` for timing.
 - Private files in `references/` include the stance, pose sheet and dog video. For later motion work see 00:14-00:18 and 00:32-00:33. Keep these files and local preferences outside Git.
 
 ## Quick start
 
-From the project root run `python -m desktop_cat.main`. See [README.md](README.md) for setup, file navigation, checks and preview generation.
+Inside `desktop_cat/` run `python main.py` for Studio or `python main.py --walk` for Ginger. From the root use `python -m desktop_cat.main` with the same options. See [README.md](README.md) for setup and checks.
 
 Check `git status -sb` and `git branch -vv`. Follow [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md). Keep commits local until publishing is authorized. Preserve `pre-cleanup`. After approval and publication, target `main` with a pull request and leave merging to the owner.

@@ -28,7 +28,7 @@ The owner chose walk v2 and liked the standing turn. See the [animation inventor
 - [x] Match the walking shoulder and haunch to the idle profile. [Compare both passes](previews/comparisons/walk_legs.png).
 - [x] Animate sitting down and standing up. Review the [full loop](previews/motion/sequence.gif) with walk, stop, sit, rise and leave sequence.
 - [x] Add occasional blinks and gentle tail movement while sitting and standing.
-- [x] Support launching the app directly from `desktop_cat/` without first switching to `side_project/`. Verify imports and file paths, then update the launch instructions.
+- [x] Launch Studio and the Windows walk demo directly inside `desktop_cat/` with `python main.py` and `python main.py --walk`. Verify both windows and document [launch commands](README.md).
 - [x] Preview the chosen walk with [Ginger alone](previews/motion/ginger_walk.gif) and test a standalone Windows desktop loop.
 - [x] Add [standing turns](previews/motion/turn.gif) through the front pose in both directions and check desktop playback.
 
