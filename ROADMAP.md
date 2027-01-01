@@ -22,6 +22,8 @@ Check each item after verification.
 
 ## M2 | Motion
 
+The owner chose walk v2 and liked the standing turn. See the [animation inventory](BOOKMARK.md) for frame coverage, previews and ideas for future art.
+
 - [x] Build a [frame preview](previews/motion/frames.png) and try a six-frame side walk in both directions. Check for sliding paws during travel and coat continuity across the loop.
 - [x] Match the walking shoulder and haunch to the idle profile. [Compare both passes](previews/comparisons/walk_legs.png).
 - [x] Animate sitting down and standing up. Review the [full loop](previews/motion/sequence.gif) with walk, stop, sit, rise and leave sequence.
