@@ -68,6 +68,22 @@ def legs(d, sitting, back, striped, lifting=False):
                 d.line((x + toe, 85, x + toe, 87), TOE)
 
 
+def exposed_hind_leg(d):
+    # The folded knee narrows into the ankle behind the toes.
+    d.polygon([(60, 60), (55, 64), (53, 70), (54, 74), (57, 78),
+               (54, 80), (53, 84), (57, 86), (65, 86), (68, 81),
+               (66, 76), (69, 69), (67, 63)], 1)
+    d.ellipse((55, 60, 68, 76), 3)
+    d.polygon([(56, 71), (60, 78), (65, 79), (67, 70)], 3)
+    d.line([(56, 68), (56, 71), (58, 74), (61, 76)], 4, 2)
+    d.arc((55, 60, 68, 76), 265, 350, 4, 2)
+    d.line([(55, 79), (58, 77), (64, 77), (67, 79)], 1, 2)
+    d.rounded_rectangle((55, 78, 67, 85), 3, 5)
+    d.ellipse((57, 78, 65, 82), 6)
+    for x in (59, 63):
+        d.line((x, 83, x, 85), TOE)
+
+
 def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
     a, d = layer()
     if sitting:
@@ -94,7 +110,9 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
         d.polygon([(36, 47), (48, 66), (60, 47)], 5)
         d.polygon([(40, 44), (47, 56), (49, 53), (51, 56), (56, 44)], 6)
         if sitting:
-            for x in (28, 57):
+            if lifting:
+                exposed_hind_leg(d)
+            for x in ((28,) if lifting else (28, 57)):
                 d.rounded_rectangle((x, 78, x + 11, 85), 3, 5)
                 d.arc((x - 1, 59, x + 11, 79), 194, 344, 4, 2)
     if back and sitting:
@@ -108,7 +126,6 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
     if base == SEATED_WHITE and not (back and patches):
         for sign in (-1, 1):
             if lifting and sign == 1:
-                d.line([(55, 78), (60, 77), (66, 78)], 2)
                 continue
             if back:
                 crease = [(19, 64), (16, 60), (13, 58)]
