@@ -9,6 +9,16 @@ from desktop_cat.rendering.scratch import scratch, scratch_loop
 
 
 class ScratchTests(unittest.TestCase):
+    def test_lift_stays_close_to_the_haunch(self):
+        for side in ("Left", "Right"):
+            edges = []
+            for i in range(12):
+                left, _, right, _ = scratch(i, side).getbbox()
+                edges.append(right if side == "Left" else 97-left)
+            # No sudden new silhouette beside the resting leg.
+            self.assertLessEqual(max(edges) - edges[0], 3)
+            self.assertTrue(all(abs(a-b) <= 2 for a, b in zip(edges, edges[1:])))
+
     def test_opposite_tail_and_planted_forepaws(self):
         for coat in coats:
             for style in (1, 2):
@@ -18,7 +28,7 @@ class ScratchTests(unittest.TestCase):
                 self.assertEqual(scratch(0, "Right", **options), idle)
                 for side in ("Left", "Right"):
                     # The cat's left paw is on the right of the image.
-                    for i in range(6):
+                    for i in range(12):
                         frame = scratch(i, side, **options)
                         self.assertEqual((frame.mode, frame.size), ("RGBA", (96, 96)))
                         self.assertEqual({v for _, v in frame.getchannel("A").getcolors()}, {0, 255})
@@ -32,7 +42,7 @@ class ScratchTests(unittest.TestCase):
                         if i == 0:
                             # The curled tail overlaps the body outline below row 73.
                             self.assertEqual(frame.crop((24, 0, 73, 74)), idle.crop((24, 0, 73, 74)))
-                    contact = scratch(4, side, **options)
+                    contact = scratch(10, side, **options)
                     x = 66 if side == "Left" else 30
                     self.assertTrue(idle.getpixel((x, 80))[3])
                     self.assertFalse(contact.getpixel((x, 80))[3])
@@ -42,7 +52,7 @@ class ScratchTests(unittest.TestCase):
         frames = list(scratch_loop())
         self.assertEqual(frames[0][0], frames[-1][0])
         for side in ("Left", "Right"):
-            contact = scratch(4, side)
+            contact = scratch(10, side)
             self.assertEqual(sum(cat == contact for cat, _ in frames), 3)
         data = BytesIO()
         save_gif(data, SCRATCH)
@@ -55,6 +65,6 @@ class ScratchTests(unittest.TestCase):
             self.assertEqual(duration, sum(ms for _, ms in frames))
 
     def test_validation(self):
-        for frame, side, tuck in ((6, "Left", 0), (1, "Front", 0), (3, "Right", 1)):
+        for frame, side, tuck in ((12, "Left", 0), (1, "Front", 0), (3, "Right", 1)):
             with self.assertRaises(ValueError):
                 scratch(frame, side, tuck=tuck)

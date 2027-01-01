@@ -140,8 +140,8 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, 
                 if raised_hind and (x-48)*raised_hind > 0:
                     # Pull the lifted heel clear of the floor behind the foreleg.
                     d.polygon([(48 + raised_hind*u, v) for u, v in
-                               ((24, 67), (21, 73), (17, 77), (11, 80),
-                                (10, 87), (24, 87))], 0)
+                               ((24, 46), (17, 51), (16, 63), (14, 71),
+                                (11, 80), (10, 87), (24, 87))], 0)
                     continue
                 d.rounded_rectangle((x, 78, x + 11, 85), 3, 5)
                 d.arc((x - 1, 59, x + 11, 79), 194, 344, 4, 2)
