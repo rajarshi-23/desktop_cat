@@ -27,7 +27,7 @@ def markings(coat, style, back):
     return head, body
 
 
-def legs(d, sitting, back, striped, lifting=False):
+def legs(d, sitting, back, striped, lifting=False, *, spacing=None):
     # Draw one side of the stance in distances from the chest centre.
     for side in (-1, 1):
         if lifting and side == 1:
@@ -50,6 +50,8 @@ def legs(d, sitting, back, striped, lifting=False):
         else:
             # The wrists turn in under the chest when seated.
             paw = 7 if sitting else 10
+            if spacing is not None:
+                paw = spacing
             shadow = [(5, 56), (15, 52), (16, 63), (paw + 4, 75),
                       (paw + 5, 84), (paw - 5, 84), (paw - 4, 75), (3, 65)]
             fur = [(6, 54), (14, 52), (14, 63), (paw + 3, 75),
@@ -84,9 +86,19 @@ def exposed_hind_leg(d):
         d.line((x, 83, x, 85), TOE)
 
 
-def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
+def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, fold=None):
     a, d = layer()
-    if sitting:
+    spacing = None
+    if fold is not None:
+        # Rear feet spread as the knees flex. The belly gradually fills the gap.
+        spread, floor, spacing = fold
+        for side in (-1, 1):
+            x = 48 + side * (12 + spread)
+            d.ellipse((x-6, 49, x+6, floor), 1)
+            d.ellipse((x-5, 50, x+5, floor-2), 3)
+        d.ellipse((31-spread, 46, 65+spread, floor), 1)
+        d.ellipse((32-spread, 47, 64+spread, floor-2), 3)
+    elif sitting:
         d.ellipse((26, 46, 70, 86), 1)
         d.ellipse((27, 47, 69, 84), 3)
         d.rounded_rectangle((29, 66, 67, 87), 8, 1)
@@ -109,7 +121,12 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
     else:
         d.polygon([(36, 47), (48, 66), (60, 47)], 5)
         d.polygon([(40, 44), (47, 56), (49, 53), (51, 56), (56, 44)], 6)
-        if sitting:
+        if fold is not None:
+            for side in (-1, 1):
+                x = 48 + side * (12 + spread)
+                d.rounded_rectangle((x-5, floor-6, x+5, floor), 3, 5)
+                d.arc((x-6, 59, x+6, 79), 194, 344, 4, 2)
+        elif sitting:
             if lifting:
                 exposed_hind_leg(d)
             for x in ((28,) if lifting else (28, 57)):
@@ -119,11 +136,15 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
         d.arc((29, 55, 66, 83), 193, 239, 4, 2)
         d.arc((30, 55, 67, 83), 301, 347, 4, 2)
     else:
-        if not sitting:
+        if fold is not None:
+            if spacing > 7:
+                d.rectangle((46, 70 + 4*spread, 50, 87), 0)
+        elif not sitting:
             d.rectangle((46, 70, 50, 87), 0)
-        legs(d, sitting, back, striped, lifting)
+        legs(d, sitting, back, striped, lifting, spacing=spacing)
     # The rear crease crosses the colored patches on multicolor coats.
-    if base == SEATED_WHITE and not (back and patches):
+    # Wait until the knees are wide enough to contain the seated crease.
+    if base == SEATED_WHITE and not (back and patches) and (fold is None or spread >= 3):
         for sign in (-1, 1):
             if lifting and sign == 1:
                 continue

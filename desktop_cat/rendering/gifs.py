@@ -2,6 +2,7 @@
 from PIL import Image
 
 from .blink import BLINK_MS, slow_blink
+from .front_sit import front_sit_loop
 from .grooming import lick_paw
 from .motion import STEP, motion
 from .patrol import TURN_MS, patrol
@@ -57,8 +58,11 @@ def close_up(facing, **options):
 
 
 def _front_loop(draw, delays, options):
-    for frame, delay in enumerate(delays):
-        cat = draw(frame, **options)
+    return _close_up_frames((draw(i, **options), delay) for i, delay in enumerate(delays))
+
+
+def _close_up_frames(frames):
+    for cat, delay in frames:
         board = Image.new("RGB", (112, 112), "#dcebe8")
         board.paste(cat, (8, 8), cat)
         yield board.resize((336, 336), Image.Resampling.NEAREST), delay
@@ -78,10 +82,16 @@ def blinking(facing, **options):
     return _front_loop(slow_blink, BLINK_MS, options)
 
 
+def sitting_front(facing, **options):
+    return _close_up_frames(front_sit_loop(**options))
+
+
 GROOMING = "Paw lick (front)"
 YAWN = "Yawn (front)"
 BLINK = "Slow blink (front)"
-FRONT_NAMES = {GROOMING: "paw_lick_front", YAWN: "yawn_front", BLINK: "slow_blink_front"}
+FRONT_SIT = "Sit and rise (front)"
+FRONT_NAMES = {GROOMING: "paw_lick_front", YAWN: "yawn_front", BLINK: "slow_blink_front",
+               FRONT_SIT: "sit_and_rise_front"}
 ANIMATIONS = {
     "Walk and turn": walk,
     "Walk, sit and rise": sit,
@@ -89,6 +99,7 @@ ANIMATIONS = {
     GROOMING: grooming,
     YAWN: yawning,
     BLINK: blinking,
+    FRONT_SIT: sitting_front,
 }
 
 
