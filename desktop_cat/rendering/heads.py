@@ -6,6 +6,9 @@ from .layers import layer, paint, rgb
 
 
 def relaxed_eye(d, eye, x=78, y=29):
+    if eye is None:
+        d.line([(x-4, y), (x-2, y+2), (x+2, y+2), (x+4, y)], '#21182a', 2)
+        return
     dark, light = eyes[eye]
     # Same lid, iris, forward gaze and catchlights for every visible eye.
     d.ellipse((x-4, y-4, x+4, y+4), '#291c30')
@@ -65,13 +68,14 @@ def profile_head(dst, base, coat, style, eye, dx, dy):
     dst.alpha_composite(profile, (dx, dy))
 
 
-def straight_head(base, striped, patches, left, right, back):
+def straight_head(base, striped, patches, left, right, back, yaw=0):
     dst = Image.new('RGBA', (96, 96))
     a, d = layer()
-    d.ellipse((28, 14, 68, 43), 1)
-    d.ellipse((28, 13, 68, 41), 3)
+    d.ellipse((28+yaw//3, 14, 68, 43), 1)
+    d.ellipse((28+yaw//3, 13, 68, 41), 3)
     def points(sign, *pairs):
-        return [(48 + sign * x, y) for x, y in pairs]
+        offset = yaw//2 if sign == -1 else -(yaw//4)
+        return [(48 + offset + sign * x, y) for x, y in pairs]
 
     for sign in (-1, 1):
         d.polygon(points(sign, (6, 17), (17, 6), (18, 6), (18, 25)), 3)
@@ -84,11 +88,11 @@ def straight_head(base, striped, patches, left, right, back):
     d.ellipse((34, 14, 62, 29), 4)
     d.ellipse((31, 17, 65, 37), 3)
     if striped:
-        for x in (42, 48, 54):
+        for x in (42+yaw, 48+yaw, 54+yaw):
             d.polygon([(x - 2, 15), (x + 2, 15), (x, 30 if back else 21)], 2)
     if not back:
-        d.ellipse((36, 30, 60, 41), 5)
-        for x in (38, 48):
+        d.ellipse((36+yaw, 30, 60+yaw, 41), 5)
+        for x in (38+yaw, 48+yaw):
             d.ellipse((x, 31, x + 10, 37), 6)
     paint(dst, a, base, patches)
     if back:
@@ -98,10 +102,22 @@ def straight_head(base, striped, patches, left, right, back):
         d.polygon(points(sign, (10, 17), (17, 9), (16, 22)), outline)
         d.polygon(points(sign, (12, 17), (16, 12), (15, 20)), '#ee8477')
         d.line(points(sign, (13, 17), (15, 18)), '#ffb18d')
-        relaxed_eye(d, eye, 48 + sign * 9, 27)
-        d.line(points(sign, (0, 35), (2, 36), (4, 35)), outline)
+        # The far eye comes into view as the muzzle swings toward us.
+        eye_x = 39 + yaw if sign == -1 else 57 + (yaw*2)//3
+        if sign == 1 and yaw >= 6:
+            # Foreshorten the eye on the receding cheek.
+            dark, light = eyes[eye]
+            r = 2 if yaw > 7 else 3
+            d.ellipse((eye_x-r, 23, eye_x+r, 31), '#291c30')
+            d.ellipse((eye_x-r+1, 25, eye_x+r, 31), dark)
+            d.ellipse((eye_x-r+1, 28, eye_x+r, 31), light)
+            d.ellipse((eye_x, 24, eye_x+r, 29), '#21182a')
+            d.point((eye_x, 25), '#fffdf5')
+        else:
+            relaxed_eye(d, eye, eye_x, 27)
+        d.line([(48+yaw, 35), (48+yaw+sign*2, 36), (48+yaw+sign*4, 35)], outline)
         d.line(points(sign, (9, 33), (21, 32)), '#9b675f')
         d.line(points(sign, (9, 35), (19, 38)), '#9b675f')
-    d.polygon([(46, 32), (50, 32), (48, 35)], outline)
-    d.line((47, 32, 49, 32), '#db7375')
+    d.polygon([(46+yaw, 32), (50+yaw, 32), (48+yaw, 35)], outline)
+    d.line((47+yaw, 32, 49+yaw, 32), '#db7375')
     return dst

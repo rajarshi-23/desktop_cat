@@ -1,9 +1,10 @@
-"""Cat Studio controls, sprite selection and transparent PNG export."""
+"""Cat Studio controls, sprite selection and PNG/GIF export."""
 import random
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog, messagebox, ttk
 
 from desktop_cat.rendering import DIRECTIONS, POSES, coats, eyes, render, tails
+from desktop_cat.rendering.gifs import ANIMATIONS, save_gif
 from desktop_cat.rendering.palette import default_tail
 from .preview import display
 
@@ -32,6 +33,12 @@ class Studio:
         ttk.Button(self.panel, text="Randomize", command=self.shuffle).pack(
             fill="x", pady=(20, 6))
         ttk.Button(self.panel, text="Export transparent PNG", command=self.save).pack(fill="x")
+        export = ttk.Menubutton(self.panel, text="Export animated GIF")
+        self.gif_menu = tk.Menu(export, tearoff=False)
+        for name in ANIMATIONS:
+            self.gif_menu.add_command(label=name, command=lambda key=name: self.save_animation(key))
+        export.configure(menu=self.gif_menu)
+        export.pack(fill="x", pady=(6, 0))
         self.refresh()
 
     def combo(self, name, items):
@@ -52,11 +59,25 @@ class Studio:
             self.tail.current(0)
         self.layout.configure(state="readonly" if len(coats[coat]) > 1 else "disabled")
         self.root.title(f"Cat Studio  /  {self.pose.get()}  /  96 px")
-        self.canvas.cat = render(
-            coat=coat, left=self.left.get(), right=self.right.get(), tail=self.tail.get(),
-            style=self.layout.current() + 1, facing=self.direction.get(), pose=self.pose.get(),
-        )
+        self.canvas.cat = render(**self.appearance(), facing=self.direction.get(), pose=self.pose.get())
         display(self.canvas, self.actual, self.canvas.cat)
+
+    def appearance(self):
+        return dict(coat=self.coat.get(), left=self.left.get(), right=self.right.get(),
+                    tail=self.tail.get(), style=self.layout.current() + 1)
+
+    def save_animation(self, animation):
+        facing = "Left" if self.direction.get() == "Left" else "Right"
+        name = f"{self.coat.get()}_{animation}_{facing}.gif"
+        path = filedialog.asksaveasfilename(
+            defaultextension=".gif", filetypes=[("GIF", "*.gif")],
+            initialfile=name.lower().replace(",", "").replace(" ", "_"),
+        )
+        if path:
+            try:
+                save_gif(path, animation, facing, **self.appearance())
+            except OSError as error:
+                messagebox.showerror("Could not save GIF", str(error), parent=self.root)
 
     def shuffle(self):
         self.coat.current(random.randrange(len(coats)))

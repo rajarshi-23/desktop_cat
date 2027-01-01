@@ -14,6 +14,22 @@ DIRECTIONS = ("Right", "Left", "Front", "Back")
 def render(coat="Ginger", left="Green", right=None, tail=None, style=1,
            facing="Right", pose="Standing"):
     """Return an independent 96x96 RGBA image. Eye names refer to the cat's sides."""
+    right, tail = validate(coat, left, right, tail, style, facing, pose)
+    if facing in ("Front", "Back"):
+        back = facing == "Back"
+        if back:
+            left = right = None  # Eye colors cannot affect a cached rear view.
+        return straight_view(coat, left, right, tail, style, pose == "Sitting", back).copy()
+
+    eye = right if facing == "Right" else left
+    draw = seated if pose == "Sitting" else standing
+    profile = draw(coat, eye, tail, style)
+    if facing == "Left":
+        return profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return profile.copy()
+
+
+def validate(coat, left, right, tail, style, facing, pose="Standing"):
     if coat not in coats:
         raise ValueError("Unknown coat")
     if right is None:
@@ -31,15 +47,4 @@ def render(coat="Ginger", left="Green", right=None, tail=None, style=1,
     if pose not in POSES:
         raise ValueError("Unknown pose")
 
-    if facing in ("Front", "Back"):
-        back = facing == "Back"
-        if back:
-            left = right = None  # Eye colors cannot affect a cached rear view.
-        return straight_view(coat, left, right, tail, style, pose == "Sitting", back).copy()
-
-    eye = right if facing == "Right" else left
-    draw = seated if pose == "Sitting" else standing
-    profile = draw(coat, eye, tail, style)
-    if facing == "Left":
-        return profile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    return profile.copy()
+    return right, tail

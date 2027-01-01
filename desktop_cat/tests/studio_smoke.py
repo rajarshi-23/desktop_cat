@@ -33,6 +33,15 @@ def test(root):
                     assert exported.tobytes() == canvas.cat.tobytes()
                     frames.add(exported.tobytes())
         assert len(frames) == 8
+        export = next(w for w in panel.winfo_children() if isinstance(w, ttk.Menubutton))
+        menu = root.nametowidget(str(export["menu"]))
+        for index in range(3):
+            dest = Path(folder) / f"loop_{index}.gif"
+            filedialog.asksaveasfilename = lambda **kw: str(dest)
+            menu.invoke(index)
+            with Image.open(dest) as gif:
+                assert gif.format == "GIF" and gif.info["loop"] == 0
+                assert gif.n_frames > 1
     root.destroy()
 if __name__ == "__main__":
     tk.Tk.mainloop=test

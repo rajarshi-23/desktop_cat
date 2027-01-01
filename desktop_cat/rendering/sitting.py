@@ -57,7 +57,7 @@ def torso(dst, base, striped, patches):
 
 
 @lru_cache(maxsize=128)
-def seated(coat, eye, tail, style):
+def seated(coat, eye, tail, style, sway=0):
     dst = Image.new('RGBA', (96, 96))
     base = coats[coat][-1]
     striped = coat in ('Ginger', 'Gray tabby')
@@ -70,7 +70,7 @@ def seated(coat, eye, tail, style):
                           ('Black', [(12, 49, 43, 77)])]
         else:
             body_marks = [('Black', [(28, 33, 49, 55)]), (other, [(17, 58, 39, 76), (42, 53, 53, 65)])]
-    curled_tail(dst, tails(coat)[tail])
+    curled_tail(dst, tails(coat)[tail], sway)
     torso(dst, SEATED_WHITE if base == 'White' else base, striped, body_marks)
     profile_head(dst, base, coat, style, eye, -10, 1)
     return dst

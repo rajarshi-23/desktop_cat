@@ -8,3 +8,10 @@ reference_cat.png
 build/
 dist/
 desktop_cat/data/*.json
+
+# Local development notes, artwork and preview generators
+/AGENTS.md
+/BOOKMARK.md
+/ROADMAP.md
+/previews/
+/tools/
