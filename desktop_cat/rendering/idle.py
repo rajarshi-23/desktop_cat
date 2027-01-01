@@ -86,7 +86,8 @@ def exposed_hind_leg(d):
         d.line((x, 83, x, 85), TOE)
 
 
-def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, fold=None):
+def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, fold=None,
+                  raised_hind=0):
     a, d = layer()
     spacing = None
     if fold is not None:
@@ -136,6 +137,12 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, 
             if lifting:
                 exposed_hind_leg(d)
             for x in ((28,) if lifting else (28, 57)):
+                if raised_hind and (x-48)*raised_hind > 0:
+                    # Pull the lifted heel clear of the floor behind the foreleg.
+                    d.polygon([(48 + raised_hind*u, v) for u, v in
+                               ((24, 67), (21, 73), (17, 77), (11, 80),
+                                (10, 87), (24, 87))], 0)
+                    continue
                 d.rounded_rectangle((x, 78, x + 11, 85), 3, 5)
                 d.arc((x - 1, 59, x + 11, 79), 194, 344, 4, 2)
     if back and sitting:
@@ -152,7 +159,7 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, 
     # Wait until the knees are wide enough to contain the seated crease.
     if base == SEATED_WHITE and not (back and patches) and (fold is None or spread >= 3):
         for sign in (-1, 1):
-            if lifting and sign == 1:
+            if (lifting and sign == 1) or sign == raised_hind:
                 continue
             if back:
                 crease = [(19, 64), (16, 60), (13, 58)]

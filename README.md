@@ -28,6 +28,7 @@ Choose any of the six coats, then set the eyes, tail and patch layout where avai
 | Slow blink (front) | Your seated cat lowers its eyelids, pauses with eyes closed and slowly opens them again. |
 | Sit and rise (front) | Your cat sits facing you, curls its tail beside its paws and stands again. |
 | Relaxed idle (front) | Your seated cat sways its tail, flicks either ear and blinks occasionally. Each export creates a new 12-second loop. |
+| Scratch both ears (front) | Your cat scratches behind each ear with the hind paw on that side. Its tail curls to the opposite side. |
 
 Loops marked **(front)** always face the viewer. For the other loops, set **Facing** to **Left** to start facing left. All other views start facing right. Each GIF has its own poses and a solid background. The Studio preview and transparent PNG use your selected pose and view.
 
@@ -48,4 +49,4 @@ Ginger walks along the bottom of your primary screen and turns at each edge. **C
 | Open Cat Studio | `python -m desktop_cat.main` |
 | Start Ginger on Windows | `python -m desktop_cat.main --walk` |
 | Run unit tests | `python -m unittest discover` |
-| Check all eight PNG views and eight GIF exports on a desktop | `python -m desktop_cat.tests.studio_smoke` |
+| Check all eight PNG views and nine GIF exports on a desktop | `python -m desktop_cat.tests.studio_smoke` |

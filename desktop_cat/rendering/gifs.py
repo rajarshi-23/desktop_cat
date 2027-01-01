@@ -7,6 +7,7 @@ from .front_sit import front_sit_loop
 from .grooming import lick_paw
 from .motion import STEP, motion
 from .patrol import TURN_MS, patrol
+from .scratch import scratch_loop
 from .turn import turn
 from .yawn import POSES as YAWN_POSES, choose_ear, yawn
 
@@ -96,13 +97,19 @@ def resting_front(facing, **options):
     return _close_up_frames(front_idle_loop(**options))
 
 
+def scratching(facing, **options):
+    return _close_up_frames(scratch_loop(**options))
+
+
 GROOMING = "Paw lick (front)"
 YAWN = "Yawn (front)"
 BLINK = "Slow blink (front)"
 FRONT_SIT = "Sit and rise (front)"
 FRONT_IDLE = "Relaxed idle (front)"
+SCRATCH = "Scratch both ears (front)"
 FRONT_NAMES = {GROOMING: "paw_lick_front", YAWN: "yawn_front", BLINK: "slow_blink_front",
-               FRONT_SIT: "sit_and_rise_front", FRONT_IDLE: "relaxed_idle_front"}
+               FRONT_SIT: "sit_and_rise_front", FRONT_IDLE: "relaxed_idle_front",
+               SCRATCH: "scratch_both_ears_front"}
 ANIMATIONS = {
     "Walk and turn": walk,
     "Walk, sit and rise": sit,
@@ -112,6 +119,7 @@ ANIMATIONS = {
     BLINK: blinking,
     FRONT_SIT: sitting_front,
     FRONT_IDLE: resting_front,
+    SCRATCH: scratching,
 }
 
 
