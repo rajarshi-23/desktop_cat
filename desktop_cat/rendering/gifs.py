@@ -1,7 +1,7 @@
 """Looping GIFs using the same sprite options as Cat Studio."""
 from PIL import Image
 
-from .blink import BLINK_MS, slow_blink
+from .blink import BLINK_MS, SIDE_BLINK_MS, slow_blink
 from .front_idle import front_idle_loop
 from .front_sit import front_sit_loop
 from .grooming import lick_paw
@@ -22,7 +22,12 @@ def sequence():
                 yield stop+2*f, 'Sit', f, False, 0, 90
         for i in range(ticks):
             sway = (0, 1, 2, 3, 4, 3, 2, 1, 0, -1, -2, -3, -4, -3, -2, -1)[i % 16]
-            yield stop+offset, action, 0, i in (4, 19), sway, 120
+            # Split a tail beat so the eyes reopen without advancing the body.
+            delay = 120
+            if i in (4, 19):
+                yield stop+offset, action, 0, True, sway, SIDE_BLINK_MS
+                delay -= SIDE_BLINK_MS
+            yield stop+offset, action, 0, False, sway, delay
         if action == 'Sitting':
             for f in (3, 2, 1):
                 yield stop+2*f, 'Sit', f, False, 0, 90

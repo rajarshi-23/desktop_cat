@@ -3,7 +3,8 @@ from .idle import straight_view
 from .sprite_generator import validate
 
 
-BLINK_MS = (950, 180, 420, 220, 650)
+BLINK_MS = (950, 70, 120, 90, 650)
+SIDE_BLINK_MS = 80
 
 
 def slow_blink(frame, *, coat="Ginger", left="Green", right=None, tail=None, style=1,

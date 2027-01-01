@@ -36,6 +36,7 @@ class BlinkTests(unittest.TestCase):
             self.assertLessEqual(box[2], x+5)
 
     def test_timing(self):
+        self.assertEqual(sum(BLINK_MS[1:4]), 280)
         data = BytesIO()
         save_gif(data, BLINK, facing="Left")
         with Image.open(data) as gif:

@@ -31,8 +31,9 @@ def idle_timeline(rng):
 
     start = rng.randrange(1100, 3100, 10)
     while start + 1100 < LOOP_MS:
-        start = schedule("blink", start, enumerate(BLINK_MS[1:4], 1))
-        start += rng.randrange(2700, 5100, 10)
+        schedule("blink", start, enumerate(BLINK_MS[1:4], 1))
+        # Space blink starts independently of how long the eyelids take to move.
+        start += rng.randrange(3520, 5920, 10)
 
     start = rng.randrange(700, 3500, 10)
     while start + 600 < LOOP_MS:
