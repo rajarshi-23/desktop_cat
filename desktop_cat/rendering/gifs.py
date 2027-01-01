@@ -2,6 +2,7 @@
 from PIL import Image
 
 from .blink import BLINK_MS, slow_blink
+from .front_idle import front_idle_loop
 from .front_sit import front_sit_loop
 from .grooming import lick_paw
 from .motion import STEP, motion
@@ -86,12 +87,17 @@ def sitting_front(facing, **options):
     return _close_up_frames(front_sit_loop(**options))
 
 
+def resting_front(facing, **options):
+    return _close_up_frames(front_idle_loop(**options))
+
+
 GROOMING = "Paw lick (front)"
 YAWN = "Yawn (front)"
 BLINK = "Slow blink (front)"
 FRONT_SIT = "Sit and rise (front)"
+FRONT_IDLE = "Relaxed idle (front)"
 FRONT_NAMES = {GROOMING: "paw_lick_front", YAWN: "yawn_front", BLINK: "slow_blink_front",
-               FRONT_SIT: "sit_and_rise_front"}
+               FRONT_SIT: "sit_and_rise_front", FRONT_IDLE: "relaxed_idle_front"}
 ANIMATIONS = {
     "Walk and turn": walk,
     "Walk, sit and rise": sit,
@@ -100,6 +106,7 @@ ANIMATIONS = {
     YAWN: yawning,
     BLINK: blinking,
     FRONT_SIT: sitting_front,
+    FRONT_IDLE: resting_front,
 }
 
 
