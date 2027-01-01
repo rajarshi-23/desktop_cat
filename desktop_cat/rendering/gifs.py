@@ -1,0 +1,66 @@
+"""Looping GIFs using the same sprite options as Cat Studio."""
+from PIL import Image
+
+from .motion import STEP, motion
+from .patrol import TURN_MS, patrol
+from .turn import turn
+
+
+def sequence():
+    # Keep the near forepaw anchored as the cat sits and rises.
+    for i in range(-16, 24):
+        yield i*STEP, 'Walk', i % 6, False, 0, 100
+    stop = 24*STEP
+    for action, offset, ticks in [('Standing', 0, 8), ('Sitting', 8, 24), ('Standing', 0, 5)]:
+        if action == 'Sitting':
+            for f in (1, 2, 3):
+                yield stop+2*f, 'Sit', f, False, 0, 90
+        for i in range(ticks):
+            sway = (0, 1, 2, 3, 4, 3, 2, 1, 0, -1, -2, -3, -4, -3, -2, -1)[i % 16]
+            yield stop+offset, action, 0, i in (4, 19), sway, 120
+        if action == 'Sitting':
+            for f in (3, 2, 1):
+                yield stop+2*f, 'Sit', f, False, 0, 90
+    for i in range(41):
+        yield stop+i*STEP, 'Walk', i % 6, False, 0, 100
+
+
+def walk(facing, **options):
+    for x, cat, delay in patrol(528, facing=facing, **options):
+        board = Image.new("RGB", (560, 144), "#dcebe8")
+        board.paste("#aacbc6", (0, 114, 560, 144))
+        board.paste(cat, (16 + x, 24), cat)
+        yield board, delay
+
+
+def sit(facing, **options):
+    for x, action, frame, blink, sway, delay in sequence():
+        board = Image.new("RGB", (384, 112), "#dcebe8")
+        board.paste("#aacbc6", (0, 98, 384, 112))
+        cat = motion(action, frame, facing=facing, blink=blink, sway=sway, **options)
+        board.paste(cat, (x if facing == "Right" else 288 - x, 8), cat)
+        yield board, delay
+
+
+def close_up(facing, **options):
+    opposite = "Left" if facing == "Right" else "Right"
+    for side in (facing, opposite):
+        # The next side starts with the final pose of this turn.
+        for frame, delay in enumerate((500, *TURN_MS[1:-1])):
+            cat = turn(frame, side, **options)
+            board = Image.new("RGB", (112, 112), "#dcebe8")
+            board.paste(cat, (8, 8), cat)
+            yield board.resize((336, 336), Image.Resampling.NEAREST), delay
+
+
+ANIMATIONS = {
+    "Walk and turn": walk,
+    "Walk, sit and rise": sit,
+    "Turn close-up": close_up,
+}
+
+
+def save_gif(path, animation, facing="Right", **options):
+    frames, delays = zip(*ANIMATIONS[animation](facing, **options))
+    frames[0].save(path, format="GIF", save_all=True, append_images=frames[1:],
+                   duration=list(delays), loop=0)
