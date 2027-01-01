@@ -5,6 +5,7 @@ from .grooming import lick_paw
 from .motion import STEP, motion
 from .patrol import TURN_MS, patrol
 from .turn import turn
+from .yawn import POSES as YAWN_POSES, yawn
 
 
 def sequence():
@@ -54,21 +55,31 @@ def close_up(facing, **options):
             yield board.resize((336, 336), Image.Resampling.NEAREST), delay
 
 
-def grooming(facing, **options):
-    # This gesture always faces the viewer, regardless of the Studio pose.
-    for frame, delay in enumerate((750, 150, 220, 160, 250, 160, 190, 550)):
-        cat = lick_paw(frame, **options)
+def _front_loop(draw, delays, options):
+    for frame, delay in enumerate(delays):
+        cat = draw(frame, **options)
         board = Image.new("RGB", (112, 112), "#dcebe8")
         board.paste(cat, (8, 8), cat)
         yield board.resize((336, 336), Image.Resampling.NEAREST), delay
 
 
+def grooming(facing, **options):
+    return _front_loop(lick_paw, (750, 150, 220, 160, 250, 160, 190, 550), options)
+
+
+def yawning(facing, **options):
+    return _front_loop(yawn, (pose[2] for pose in YAWN_POSES), options)
+
+
 GROOMING = "Paw lick (front)"
+YAWN = "Yawn (front)"
+FRONT_NAMES = {GROOMING: "paw_lick_front", YAWN: "yawn_front"}
 ANIMATIONS = {
     "Walk and turn": walk,
     "Walk, sit and rise": sit,
     "Turn close-up": close_up,
     GROOMING: grooming,
+    YAWN: yawning,
 }
 
 
