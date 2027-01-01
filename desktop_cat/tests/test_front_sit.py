@@ -9,6 +9,15 @@ from desktop_cat.rendering.gifs import FRONT_SIT, save_gif
 
 
 class FrontSitTests(unittest.TestCase):
+    def test_hips_settle_without_overshooting(self):
+        frames = [front_sit(i) for i in range(9)]
+        # Measure the side opposite the sweeping tail.
+        for y in (56, 64, 68, 80):
+            edges = [f.crop((0, y, 48, y+1)).getbbox()[0] for f in frames]
+            self.assertEqual(edges, sorted(edges, reverse=True))
+            self.assertEqual(edges[0], edges[2])
+            self.assertEqual(edges[-2], edges[-1])
+
     def test_turn_to_sit(self):
         for coat in coats:
             for style in (1, 2):

@@ -90,14 +90,19 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, 
     a, d = layer()
     spacing = None
     if fold is not None:
-        # Rear feet spread as the knees flex. The belly gradually fills the gap.
-        spread, floor, spacing = fold
+        # The hips stay behind the ribcage. Only the folded knees fan out.
+        spread, belly, spacing = fold
+        floor = min(85, 82 + spread)
+        top = 46 if spread == 4 else 48
+        d.ellipse((31-spread, top, 65+spread, belly), 1)
+        d.ellipse((32-spread, top+1, 64+spread, belly-2), 3)
         for side in (-1, 1):
-            x = 48 + side * (12 + spread)
-            d.ellipse((x-6, 49, x+6, floor), 1)
-            d.ellipse((x-5, 50, x+5, floor-2), 3)
-        d.ellipse((31-spread, 46, 65+spread, floor), 1)
-        d.ellipse((32-spread, 47, 64+spread, floor-2), 3)
+            x = 48 + side * 12
+            knee = x + side * spread
+            ankle = x + side * min(spread, 3)
+            d.polygon([(x-5, 55), (x+5, 55), (knee+5, 68), (ankle+4, floor-3),
+                       (ankle-4, floor-3), (knee-5, 68)], 1)
+            d.ellipse((knee-5, 57, knee+5, floor-5), 3)
     elif sitting:
         d.ellipse((26, 46, 70, 86), 1)
         d.ellipse((27, 47, 69, 84), 3)
@@ -123,9 +128,10 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, 
         d.polygon([(40, 44), (47, 56), (49, 53), (51, 56), (56, 44)], 6)
         if fold is not None:
             for side in (-1, 1):
-                x = 48 + side * (12 + spread)
+                x = 48 + side * (12 + min(spread, 3))
                 d.rounded_rectangle((x-5, floor-6, x+5, floor), 3, 5)
-                d.arc((x-6, 59, x+6, 79), 194, 344, 4, 2)
+                if spread >= 2:
+                    d.arc((x-5, 60, x+5, 79), 194, 344, 4, 2)
         elif sitting:
             if lifting:
                 exposed_hind_leg(d)
@@ -137,8 +143,8 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, 
         d.arc((30, 55, 67, 83), 301, 347, 4, 2)
     else:
         if fold is not None:
-            if spacing > 7:
-                d.rectangle((46, 70 + 4*spread, 50, 87), 0)
+            if belly < 73:
+                d.rectangle((46, belly, 50, 87), 0)
         elif not sitting:
             d.rectangle((46, 70, 50, 87), 0)
         legs(d, sitting, back, striped, lifting, spacing=spacing)

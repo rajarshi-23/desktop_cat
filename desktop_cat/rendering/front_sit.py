@@ -9,10 +9,11 @@ from .sprite_generator import render, validate
 from .tail_shapes import tail_curve
 
 
-# Head offset, knee spread, rear paw baseline, forepaw spacing from centre.
+# Head offset and (knee spread, belly bottom, forepaw spacing from centre).
+# Let the hips drop before the chest lifts. Settle while the tail catches up.
 _FOLD = (
-    (14, 0, 82, 10), (13, 1, 82, 10), (11, 2, 83, 9),
-    (8, 3, 84, 9), (5, 4, 85, 8), (2, 4, 85, 7), (0, 4, 85, 7),
+    (14, (0, 71, 10)), (14, (0, 73, 10)), (13, (1, 76, 9)),
+    (10, (2, 80, 9)), (6, (3, 84, 8)), (2, (4, 86, 7)), (0, None),
 )
 
 # The tail sweeps behind the ears and curls to the viewer's right.
@@ -57,13 +58,13 @@ def front_sit(frame, *, coat="Ginger", left="Green", right=None, tail=None, styl
     head_marks, body_marks = markings(coat, style, False)
     dst = Image.new("RGBA", (96, 96))
     _sweep(dst, tails(coat)[tail], frame-1)
-    dy, *fold = _FOLD[frame-1]
+    dy, fold = _FOLD[frame-1]
     straight_body(dst, base, striped, body_marks, True, False, fold=fold)
     if base == "White":
         # Both palettes use identical geometry, keeping every edge fully opaque.
         shaded = dst.copy()
         straight_body(shaded, SEATED_WHITE, striped, body_marks, True, False, fold=fold)
-        dst = Image.blend(dst, shaded, frame / 8)
+        dst = Image.blend(dst, shaded, frame / 7)
     dst.alpha_composite(straight_head(base, striped, head_marks, left, right, False), (0, dy))
     return dst
 
@@ -72,4 +73,4 @@ def front_sit_loop(**options):
     """Hold each endpoint once. The tail follows the hips on the way down."""
     frames = [front_sit(i, **options) for i in range(9)]
     for i in (*range(9), *range(7, 0, -1)):
-        yield frames[i], {0: 850, 8: 1200}.get(i, 90)
+        yield frames[i], (850, 100, 90, 80, 70, 80, 100, 120, 1200)[i]
