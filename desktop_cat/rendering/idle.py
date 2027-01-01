@@ -27,9 +27,15 @@ def markings(coat, style, back):
     return head, body
 
 
-def legs(d, sitting, back, striped):
+def legs(d, sitting, back, striped, lifting=False, *, spacing=None):
     # Draw one side of the stance in distances from the chest centre.
     for side in (-1, 1):
+        if lifting and side == 1:
+            # Keep the upper arm visible behind the folded wrist.
+            d.polygon([(54, 49), (63, 48), (65, 60), (61, 68), (54, 64)], 1)
+            d.polygon([(54, 48), (62, 48), (63, 60), (60, 65), (55, 62)], 3)
+            d.line([(61, 50), (62, 57), (61, 60)], 4)
+            continue
         def path(*points):
             return [(48 + side * x, y) for x, y in points]
 
@@ -44,6 +50,8 @@ def legs(d, sitting, back, striped):
         else:
             # The wrists turn in under the chest when seated.
             paw = 7 if sitting else 10
+            if spacing is not None:
+                paw = spacing
             shadow = [(5, 56), (15, 52), (16, 63), (paw + 4, 75),
                       (paw + 5, 84), (paw - 5, 84), (paw - 4, 75), (3, 65)]
             fur = [(6, 54), (14, 52), (14, 63), (paw + 3, 75),
@@ -62,9 +70,41 @@ def legs(d, sitting, back, striped):
                 d.line((x + toe, 85, x + toe, 87), TOE)
 
 
-def straight_body(dst, base, striped, patches, sitting, back):
+def exposed_hind_leg(d):
+    # The folded knee narrows into the ankle behind the toes.
+    d.polygon([(60, 60), (55, 64), (53, 70), (54, 74), (57, 78),
+               (54, 80), (53, 84), (57, 86), (65, 86), (68, 81),
+               (66, 76), (69, 69), (67, 63)], 1)
+    d.ellipse((55, 60, 68, 76), 3)
+    d.polygon([(56, 71), (60, 78), (65, 79), (67, 70)], 3)
+    d.line([(56, 68), (56, 71), (58, 74), (61, 76)], 4, 2)
+    d.arc((55, 60, 68, 76), 265, 350, 4, 2)
+    d.line([(55, 79), (58, 77), (64, 77), (67, 79)], 1, 2)
+    d.rounded_rectangle((55, 78, 67, 85), 3, 5)
+    d.ellipse((57, 78, 65, 82), 6)
+    for x in (59, 63):
+        d.line((x, 83, x, 85), TOE)
+
+
+def straight_body(dst, base, striped, patches, sitting, back, lifting=False, *, fold=None,
+                  raised_hind=0):
     a, d = layer()
-    if sitting:
+    spacing = None
+    if fold is not None:
+        # The hips stay behind the ribcage. Only the folded knees fan out.
+        spread, belly, spacing = fold
+        floor = min(85, 82 + spread)
+        top = 46 if spread == 4 else 48
+        d.ellipse((31-spread, top, 65+spread, belly), 1)
+        d.ellipse((32-spread, top+1, 64+spread, belly-2), 3)
+        for side in (-1, 1):
+            x = 48 + side * 12
+            knee = x + side * spread
+            ankle = x + side * min(spread, 3)
+            d.polygon([(x-5, 55), (x+5, 55), (knee+5, 68), (ankle+4, floor-3),
+                       (ankle-4, floor-3), (knee-5, 68)], 1)
+            d.ellipse((knee-5, 57, knee+5, floor-5), 3)
+    elif sitting:
         d.ellipse((26, 46, 70, 86), 1)
         d.ellipse((27, 47, 69, 84), 3)
         d.rounded_rectangle((29, 66, 67, 87), 8, 1)
@@ -87,20 +127,40 @@ def straight_body(dst, base, striped, patches, sitting, back):
     else:
         d.polygon([(36, 47), (48, 66), (60, 47)], 5)
         d.polygon([(40, 44), (47, 56), (49, 53), (51, 56), (56, 44)], 6)
-        if sitting:
-            for x in (28, 57):
+        if fold is not None:
+            for side in (-1, 1):
+                x = 48 + side * (12 + min(spread, 3))
+                d.rounded_rectangle((x-5, floor-6, x+5, floor), 3, 5)
+                if spread >= 2:
+                    d.arc((x-5, 60, x+5, 79), 194, 344, 4, 2)
+        elif sitting:
+            if lifting:
+                exposed_hind_leg(d)
+            for x in ((28,) if lifting else (28, 57)):
+                if raised_hind and (x-48)*raised_hind > 0:
+                    # Pull the lifted heel clear of the floor behind the foreleg.
+                    d.polygon([(48 + raised_hind*u, v) for u, v in
+                               ((24, 46), (17, 51), (16, 63), (14, 71),
+                                (11, 80), (10, 87), (24, 87))], 0)
+                    continue
                 d.rounded_rectangle((x, 78, x + 11, 85), 3, 5)
                 d.arc((x - 1, 59, x + 11, 79), 194, 344, 4, 2)
     if back and sitting:
         d.arc((29, 55, 66, 83), 193, 239, 4, 2)
         d.arc((30, 55, 67, 83), 301, 347, 4, 2)
     else:
-        if not sitting:
+        if fold is not None:
+            if belly < 73:
+                d.rectangle((46, belly, 50, 87), 0)
+        elif not sitting:
             d.rectangle((46, 70, 50, 87), 0)
-        legs(d, sitting, back, striped)
+        legs(d, sitting, back, striped, lifting, spacing=spacing)
     # The rear crease crosses the colored patches on multicolor coats.
-    if base == SEATED_WHITE and not (back and patches):
+    # Wait until the knees are wide enough to contain the seated crease.
+    if base == SEATED_WHITE and not (back and patches) and (fold is None or spread >= 3):
         for sign in (-1, 1):
+            if (lifting and sign == 1) or sign == raised_hind:
+                continue
             if back:
                 crease = [(19, 64), (16, 60), (13, 58)]
             else:
@@ -110,18 +170,19 @@ def straight_body(dst, base, striped, patches, sitting, back):
 
 
 @lru_cache(maxsize=128)
-def straight_view(coat, left, right, tail, style, sitting, back):
+def straight_view(coat, left, right, tail, style, sitting, back, *, sleepy=False,
+                  sway=0, ear=0):
     base = coats[coat][-1]
     striped = coat in ('Ginger', 'Gray tabby')
     head_marks, body_marks = markings(coat, style, back)
     dst = Image.new('RGBA', (96, 96))
     choice = tails(coat)[tail]
     if sitting and not back:
-        curled_tail(dst, choice)
+        curled_tail(dst, choice, sway, bend=round(sway / 2))
         dst = dst.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     elif not back:
         raised_tail(dst, choice)
-    head = straight_head(base, striped, head_marks, left, right, back)
+    head = straight_head(base, striped, head_marks, left, right, back, sleepy=sleepy, ear=ear)
     # Place the shoulders in front of the nape only in the rear standing view.
     if back and not sitting:
         dst.alpha_composite(head, (0, 8))

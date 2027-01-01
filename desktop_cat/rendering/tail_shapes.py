@@ -36,14 +36,14 @@ def draw_tail(dst,choice,sway=0,fold=0):
     paint(dst,a,color,tip)
 
 
-def curled_tail(dst, choice, sway=0):
+def curled_tail(dst, choice, sway=0, *, bend=0):
     color, pattern = choice
-    a = tail_curve([[(33, 81), (15, 85), (5, 74), (9, 62)],
-                    [(9, 62), (10, 58), (13+sway, 56), (12+sway, 51)]])
+    a = tail_curve([[(33, 81), (15, 85), (5, 74), (9+bend, 62)],
+                    [(9+bend, 62), (10+bend, 58), (13+sway, 56), (12+sway, 51)]])
     clip = a.copy()
     d = ImageDraw.Draw(a)
     if pattern in ('rings', 'both'):
-        for x, y in [(7, 61), (5, 68), (8, 76)]:
+        for x, y in [(7+bend, 61), (5, 68), (8, 76)]:
             d.line((x - 2, y, x + 8, y + (3 if y == 61 else -4)), 2, 3)
     d.arc((6, 52, 37, 82), 166, 235, 4, 2)
     a.paste(0, mask=clip.point([255] + [0] * 255))
