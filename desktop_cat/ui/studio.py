@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from desktop_cat.rendering import DIRECTIONS, POSES, coats, eyes, render, tails
-from desktop_cat.rendering.gifs import ANIMATIONS, save_gif
+from desktop_cat.rendering.gifs import ANIMATIONS, GROOMING, save_gif
 from desktop_cat.rendering.palette import default_tail
 from .preview import display
 
@@ -69,6 +69,8 @@ class Studio:
     def save_animation(self, animation):
         facing = "Left" if self.direction.get() == "Left" else "Right"
         name = f"{self.coat.get()}_{animation}_{facing}.gif"
+        if animation == GROOMING:
+            name = f"{self.coat.get()}_paw_lick_front.gif"
         path = filedialog.asksaveasfilename(
             defaultextension=".gif", filetypes=[("GIF", "*.gif")],
             initialfile=name.lower().replace(",", "").replace(" ", "_"),

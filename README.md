@@ -23,8 +23,9 @@ Choose any of the six coats, then set the eyes, tail and patch layout where avai
 | Walk and turn | Your cat walks back and forth, turning at both ends. |
 | Walk, sit and rise | Your cat walks in, sits, blinks, sways its tail, stands and walks away. |
 | Turn close-up | Your cat turns through the front view at 3× size. |
+| Paw lick (front) | Your seated cat closes its eyes and licks a raised paw twice. |
 
-Set **Facing** to **Left** to start facing left. All other views start facing right. Each GIF has its own poses and a solid background. The Studio preview and transparent PNG use your selected pose and view.
+The paw lick always faces the viewer. For the other loops, set **Facing** to **Left** to start facing left. All other views start facing right. Each GIF has its own poses and a solid background. The Studio preview and transparent PNG use your selected pose and view.
 
 ## Try the walking demo
 
@@ -43,4 +44,4 @@ Ginger walks along the bottom of your primary screen and turns at each edge. **C
 | Open Cat Studio | `python -m desktop_cat.main` |
 | Start Ginger on Windows | `python -m desktop_cat.main --walk` |
 | Run unit tests | `python -m unittest discover` |
-| Check all eight PNG views and three GIF exports on a desktop | `python -m desktop_cat.tests.studio_smoke` |
+| Check all eight PNG views and four GIF exports on a desktop | `python -m desktop_cat.tests.studio_smoke` |

@@ -35,7 +35,7 @@ def test(root):
         assert len(frames) == 8
         export = next(w for w in panel.winfo_children() if isinstance(w, ttk.Menubutton))
         menu = root.nametowidget(str(export["menu"]))
-        for index in range(3):
+        for index in range(len(c.ANIMATIONS)):
             dest = Path(folder) / f"loop_{index}.gif"
             filedialog.asksaveasfilename = lambda **kw: str(dest)
             menu.invoke(index)

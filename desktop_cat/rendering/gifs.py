@@ -1,6 +1,7 @@
 """Looping GIFs using the same sprite options as Cat Studio."""
 from PIL import Image
 
+from .grooming import lick_paw
 from .motion import STEP, motion
 from .patrol import TURN_MS, patrol
 from .turn import turn
@@ -53,10 +54,21 @@ def close_up(facing, **options):
             yield board.resize((336, 336), Image.Resampling.NEAREST), delay
 
 
+def grooming(facing, **options):
+    # This gesture always faces the viewer, regardless of the Studio pose.
+    for frame, delay in enumerate((750, 150, 220, 160, 250, 160, 190, 550)):
+        cat = lick_paw(frame, **options)
+        board = Image.new("RGB", (112, 112), "#dcebe8")
+        board.paste(cat, (8, 8), cat)
+        yield board.resize((336, 336), Image.Resampling.NEAREST), delay
+
+
+GROOMING = "Paw lick (front)"
 ANIMATIONS = {
     "Walk and turn": walk,
     "Walk, sit and rise": sit,
     "Turn close-up": close_up,
+    GROOMING: grooming,
 }
 
 

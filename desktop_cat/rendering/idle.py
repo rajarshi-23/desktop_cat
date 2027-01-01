@@ -27,9 +27,15 @@ def markings(coat, style, back):
     return head, body
 
 
-def legs(d, sitting, back, striped):
+def legs(d, sitting, back, striped, lifting=False):
     # Draw one side of the stance in distances from the chest centre.
     for side in (-1, 1):
+        if lifting and side == 1:
+            # Keep the upper arm visible behind the folded wrist.
+            d.polygon([(54, 49), (63, 48), (65, 60), (61, 68), (54, 64)], 1)
+            d.polygon([(54, 48), (62, 48), (63, 60), (60, 65), (55, 62)], 3)
+            d.line([(61, 50), (62, 57), (61, 60)], 4)
+            continue
         def path(*points):
             return [(48 + side * x, y) for x, y in points]
 
@@ -62,7 +68,7 @@ def legs(d, sitting, back, striped):
                 d.line((x + toe, 85, x + toe, 87), TOE)
 
 
-def straight_body(dst, base, striped, patches, sitting, back):
+def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
     a, d = layer()
     if sitting:
         d.ellipse((26, 46, 70, 86), 1)
@@ -97,10 +103,13 @@ def straight_body(dst, base, striped, patches, sitting, back):
     else:
         if not sitting:
             d.rectangle((46, 70, 50, 87), 0)
-        legs(d, sitting, back, striped)
+        legs(d, sitting, back, striped, lifting)
     # The rear crease crosses the colored patches on multicolor coats.
     if base == SEATED_WHITE and not (back and patches):
         for sign in (-1, 1):
+            if lifting and sign == 1:
+                d.line([(55, 78), (60, 77), (66, 78)], 2)
+                continue
             if back:
                 crease = [(19, 64), (16, 60), (13, 58)]
             else:
