@@ -1,5 +1,5 @@
 """Seated hind-paw scratches. Sides are named from the cat's perspective."""
-from PIL import Image
+from PIL import Image, ImageChops
 
 from .heads import straight_head
 from .idle import markings, straight_body
@@ -38,8 +38,7 @@ def _leg(dst, sign, pose, fur, striped, patches):
         cx, cy = point(x, y)
         d.ellipse((cx-r, cy-r, cx+r, cy+r), shade)
 
-    # The hock folds behind the chest. Only the outer edge and toes
-    # should peek past the shoulder once the paw reaches the ear.
+    # The thigh and hock fold behind the chest.
     thigh_x = 48 + sign*14
     for r, shade in ((4, 1), (3, 3)):
         d.ellipse((thigh_x-r-4, min(hy, 60)-r, thigh_x+r+4, max(72, hy+2)+r), shade)
@@ -59,7 +58,10 @@ def _leg(dst, sign, pose, fur, striped, patches):
     direction = 1 if py > 70 else -1
     for toe in (-2, 2):
         d.line([point(px+toe, py+3*direction), point(px+toe, py+2*direction)], TOE)
-    paint(dst, mask, fur, width=1)
+    foot = Image.new("RGBA", dst.size)
+    paint(foot, mask, fur, width=1)
+    dst.alpha_composite(foot)
+    return foot
 
 
 def scratch(frame, side, *, coat="Ginger", left="Green", right=None, tail=None,
@@ -88,7 +90,7 @@ def scratch(frame, side, *, coat="Ginger", left="Green", right=None, tail=None,
     dst.alpha_composite(curl, (sign * (0, 2, 6, 10, 16, 22)[tuck], 0))
     pose = _LIFT[frame]
     if frame:
-        _leg(dst, sign, pose, fur, striped, body_marks)
+        foot = _leg(dst, sign, pose, fur, striped, body_marks)
     straight_body(dst, fur, striped, body_marks, True, False,
                   raised_hind=sign if frame else 0)
     if frame >= 8:
@@ -98,7 +100,14 @@ def scratch(frame, side, *, coat="Ginger", left="Green", right=None, tail=None,
     angle, dy = pose[4:6]
     if angle:
         head = head.rotate(sign*angle, center=(48, 28), resample=Image.Resampling.NEAREST)
-    dst.alpha_composite(head, (-sign*(dy//2), dy))
+    face = Image.new("RGBA", dst.size)
+    face.alpha_composite(head, (-sign*(dy//2), dy))
+    dst.alpha_composite(face)
+    if frame:
+        # The foot crosses in front of the cheek, but the forelegs
+        # still cover the lower part of the hind leg.
+        overlap = ImageChops.multiply(face.getchannel("A"), foot.getchannel("A"))
+        dst.paste(foot, mask=overlap)
     return dst
 
 

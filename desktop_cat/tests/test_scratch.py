@@ -9,6 +9,18 @@ from desktop_cat.rendering.scratch import scratch, scratch_loop
 
 
 class ScratchTests(unittest.TestCase):
+    def test_paw_over_cheek_but_behind_foreleg(self):
+        idle = render(coat="Calico", pose="Sitting", facing="Front")
+        for side, sign in (("Left", 1), ("Right", -1)):
+            contact = scratch(10, side, coat="Calico")
+            # Both toe creases must show, including the one over the dark cheek.
+            for x in (18, 22):
+                self.assertEqual(contact.getpixel((48 + sign*x, 25)), (120, 107, 134, 255))
+            # The planted foreleg keeps its markings in front of the raised hock.
+            x = 48 + sign*12
+            leg = (x-1, 60, x+2, 71)
+            self.assertEqual(contact.crop(leg), idle.crop(leg))
+
     def test_lift_stays_close_to_the_haunch(self):
         for side in ("Left", "Right"):
             edges = []
