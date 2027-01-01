@@ -89,8 +89,9 @@ def straight_head(base, striped, patches, left, right, back, yaw=0, *, ear=0, sl
 
     def ear_points(sign, *pairs):
         # Rotate the tip outward while the base stays anchored to the skull.
-        if sign == 1 and ear:
-            pairs = [(x + round(ear * (22-y) / 16), y + round(ear * (x-10) / 8))
+        amount = sign * ear
+        if amount > 0:
+            pairs = [(x + round(amount * (22-y) / 16), y + round(amount * (x-10) / 8))
                      if y < 22 and x >= 10 else (x, y) for x, y in pairs]
         return points(sign, *pairs)
 

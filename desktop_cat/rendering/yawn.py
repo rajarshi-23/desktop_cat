@@ -1,4 +1,6 @@
 """Seated front yawn. The head lifts while the lower jaw drops."""
+import random
+
 from PIL import Image, ImageDraw
 
 from .heads import straight_head
@@ -34,7 +36,15 @@ def _mouth(head, base, height):
         d.line((48, bottom-height//3, 48, bottom-2), "#ca5269")
 
 
-def yawn(frame, *, coat="Ginger", left="Green", right=None, tail=None, style=1):
+def choose_ear():
+    """Choose once per yawn. Left and right are the cat's own sides."""
+    return random.choice(("Left", "Right"))
+
+
+def yawn(frame, *, coat="Ginger", left="Green", right=None, tail=None, style=1,
+         ear_side="Left"):
+    if ear_side not in ("Left", "Right"):
+        raise ValueError("Expected Left or Right ear")
     if not isinstance(frame, int) or not 0 <= frame < len(POSES):
         raise ValueError("Expected yawn frame 0..8")
     if frame in (0, len(POSES) - 1):
@@ -50,7 +60,8 @@ def yawn(frame, *, coat="Ginger", left="Green", right=None, tail=None, style=1):
     straight_body(dst, SEATED_WHITE if base == "White" else base,
                   striped, body_marks, True, False)
     # Flick one ear as the jaw relaxes, leaving the held yawn still.
-    ear = {5: 1, 6: 4, 7: 1}.get(frame, 0)
+    # Positive offsets move the ear on the viewer's right (the cat's left).
+    ear = {5: 1, 6: 4, 7: 1}.get(frame, 0) * (1 if ear_side == "Left" else -1)
     head = straight_head(base, striped, head_marks, None, None, False, ear=ear)
     if height:
         _mouth(head, base, height)

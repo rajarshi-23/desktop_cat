@@ -24,7 +24,7 @@ Choose any of the six coats, then set the eyes, tail and patch layout where avai
 | Walk, sit and rise | Your cat walks in, sits, blinks, sways its tail, stands and walks away. |
 | Turn close-up | Your cat turns through the front view at 3× size. |
 | Paw lick (front) | Your seated cat closes its eyes and licks a raised paw twice. |
-| Yawn (front) | Your seated cat lifts its head for a long yawn and flicks one ear as its mouth closes. |
+| Yawn (front) | Your seated cat flicks one ear as its mouth closes. Each export randomly picks the left or right ear for the whole loop. |
 | Slow blink (front) | Your seated cat lowers its eyelids, pauses with eyes closed and slowly opens them again. |
 
 Loops marked **(front)** always face the viewer. For the other loops, set **Facing** to **Left** to start facing left. All other views start facing right. Each GIF has its own poses and a solid background. The Studio preview and transparent PNG use your selected pose and view.

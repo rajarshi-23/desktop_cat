@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from io import BytesIO
 
 from PIL import Image
@@ -13,11 +14,21 @@ class YawnTests(unittest.TestCase):
         for coat in coats:
             idle = render(coat=coat, pose="Sitting", facing="Front")
             for i, offset in enumerate((0, 1, 0, -2, -3, -2, 0, 2, 0)):
-                frame = yawn(i, coat=coat)
-                for x in (22, 52):
-                    ear = frame.crop((x, 4+offset, x+23, 19+offset))
-                    moved = ear != idle.crop((x, 4, x+23, 19))
-                    self.assertEqual(moved, x == 52 and i in (5, 6, 7))
+                for side, target in (("Left", 52), ("Right", 22)):
+                    frame = yawn(i, coat=coat, ear_side=side)
+                    for x in (22, 52):
+                        ear = frame.crop((x, 4+offset, x+23, 19+offset))
+                        moved = ear != idle.crop((x, 4, x+23, 19))
+                        self.assertEqual(moved, x == target and i in (5, 6, 7))
+
+    def test_choose_once_per_export(self):
+        for side in ("Left", "Right"):
+            chosen, fixed = BytesIO(), BytesIO()
+            with patch("desktop_cat.rendering.gifs.choose_ear", return_value=side) as choose:
+                save_gif(chosen, YAWN)
+                choose.assert_called_once_with()
+            save_gif(fixed, YAWN, ear_side=side)
+            self.assertEqual(chosen.getvalue(), fixed.getvalue())
 
     def test_seated_yawn(self):
         for coat in coats:
@@ -44,7 +55,7 @@ class YawnTests(unittest.TestCase):
         outputs = []
         for facing in ("Left", "Right"):
             data = BytesIO()
-            save_gif(data, YAWN, facing, coat="White", left="Blue")
+            save_gif(data, YAWN, facing, coat="White", left="Blue", ear_side="Right")
             outputs.append(data.getvalue())
             with Image.open(data) as gif:
                 self.assertEqual((gif.n_frames, gif.info["loop"]), (9, 0))

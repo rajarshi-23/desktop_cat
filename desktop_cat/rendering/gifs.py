@@ -6,7 +6,7 @@ from .grooming import lick_paw
 from .motion import STEP, motion
 from .patrol import TURN_MS, patrol
 from .turn import turn
-from .yawn import POSES as YAWN_POSES, yawn
+from .yawn import POSES as YAWN_POSES, choose_ear, yawn
 
 
 def sequence():
@@ -69,6 +69,8 @@ def grooming(facing, **options):
 
 
 def yawning(facing, **options):
+    if "ear_side" not in options:
+        options["ear_side"] = choose_ear()
     return _front_loop(yawn, (pose[2] for pose in YAWN_POSES), options)
 
 
