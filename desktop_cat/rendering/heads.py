@@ -68,7 +68,17 @@ def profile_head(dst, base, coat, style, eye, dx, dy):
     dst.alpha_composite(profile, (dx, dy))
 
 
-def straight_head(base, striped, patches, left, right, back, yaw=0):
+def _sleepy_eye(d, eye, x):
+    dark, light = eyes[eye]
+    d.ellipse((x-4, 26, x+4, 31), '#291c30')
+    d.ellipse((x-3, 27, x+3, 30), dark)
+    d.line((x-2, 30, x+2, 30), light)
+    d.rectangle((x-1, 27, x+2, 29), '#21182a')
+    d.point((x-1, 28), '#fffdf5')
+    d.line([(x-4, 26), (x-2, 27), (x+2, 27), (x+4, 26)], '#21182a')
+
+
+def straight_head(base, striped, patches, left, right, back, yaw=0, *, ear=0, sleepy=False):
     dst = Image.new('RGBA', (96, 96))
     a, d = layer()
     d.ellipse((28+yaw//3, 14, 68, 43), 1)
@@ -77,8 +87,15 @@ def straight_head(base, striped, patches, left, right, back, yaw=0):
         offset = yaw//2 if sign == -1 else -(yaw//4)
         return [(48 + offset + sign * x, y) for x, y in pairs]
 
+    def ear_points(sign, *pairs):
+        # Rotate the tip outward while the base stays anchored to the skull.
+        if sign == 1 and ear:
+            pairs = [(x + round(ear * (22-y) / 16), y + round(ear * (x-10) / 8))
+                     if y < 22 and x >= 10 else (x, y) for x, y in pairs]
+        return points(sign, *pairs)
+
     for sign in (-1, 1):
-        d.polygon(points(sign, (6, 17), (17, 6), (18, 6), (18, 25)), 3)
+        d.polygon(ear_points(sign, (6, 17), (17, 6), (18, 6), (18, 25)), 3)
         d.polygon(points(sign, (17, 25), (22, 30), (19, 30), (20, 34), (12, 39)), 3)
         if back:
             d.polygon(points(sign, (8, 17), (17, 8), (16, 19)), 4)
@@ -99,12 +116,14 @@ def straight_head(base, striped, patches, left, right, back, yaw=0):
         return dst
     d = ImageDraw.Draw(dst)
     for sign, eye in ((-1, right), (1, left)):
-        d.polygon(points(sign, (10, 17), (17, 9), (16, 22)), outline)
-        d.polygon(points(sign, (12, 17), (16, 12), (15, 20)), '#ee8477')
-        d.line(points(sign, (13, 17), (15, 18)), '#ffb18d')
+        d.polygon(ear_points(sign, (10, 17), (17, 9), (16, 22)), outline)
+        d.polygon(ear_points(sign, (12, 17), (16, 12), (15, 20)), '#ee8477')
+        d.line(ear_points(sign, (13, 17), (15, 18)), '#ffb18d')
         # The far eye comes into view as the muzzle swings toward us.
         eye_x = 39 + yaw if sign == -1 else 57 + (yaw*2)//3
-        if sign == 1 and yaw >= 6:
+        if sleepy:
+            _sleepy_eye(d, eye, eye_x)
+        elif sign == 1 and yaw >= 6:
             # Foreshorten the eye on the receding cheek.
             dark, light = eyes[eye]
             r = 2 if yaw > 7 else 3

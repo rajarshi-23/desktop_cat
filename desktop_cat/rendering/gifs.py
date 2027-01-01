@@ -1,6 +1,7 @@
 """Looping GIFs using the same sprite options as Cat Studio."""
 from PIL import Image
 
+from .blink import BLINK_MS, slow_blink
 from .grooming import lick_paw
 from .motion import STEP, motion
 from .patrol import TURN_MS, patrol
@@ -71,15 +72,21 @@ def yawning(facing, **options):
     return _front_loop(yawn, (pose[2] for pose in YAWN_POSES), options)
 
 
+def blinking(facing, **options):
+    return _front_loop(slow_blink, BLINK_MS, options)
+
+
 GROOMING = "Paw lick (front)"
 YAWN = "Yawn (front)"
-FRONT_NAMES = {GROOMING: "paw_lick_front", YAWN: "yawn_front"}
+BLINK = "Slow blink (front)"
+FRONT_NAMES = {GROOMING: "paw_lick_front", YAWN: "yawn_front", BLINK: "slow_blink_front"}
 ANIMATIONS = {
     "Walk and turn": walk,
     "Walk, sit and rise": sit,
     "Turn close-up": close_up,
     GROOMING: grooming,
     YAWN: yawning,
+    BLINK: blinking,
 }
 
 

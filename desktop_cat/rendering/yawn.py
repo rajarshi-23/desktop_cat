@@ -49,7 +49,9 @@ def yawn(frame, *, coat="Ginger", left="Green", right=None, tail=None, style=1):
     dst = dst.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     straight_body(dst, SEATED_WHITE if base == "White" else base,
                   striped, body_marks, True, False)
-    head = straight_head(base, striped, head_marks, None, None, False)
+    # Flick one ear as the jaw relaxes, leaving the held yawn still.
+    ear = {5: 1, 6: 4, 7: 1}.get(frame, 0)
+    head = straight_head(base, striped, head_marks, None, None, False, ear=ear)
     if height:
         _mouth(head, base, height)
     dst.alpha_composite(head, (0, dy))

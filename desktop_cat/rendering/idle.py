@@ -136,7 +136,7 @@ def straight_body(dst, base, striped, patches, sitting, back, lifting=False):
 
 
 @lru_cache(maxsize=128)
-def straight_view(coat, left, right, tail, style, sitting, back):
+def straight_view(coat, left, right, tail, style, sitting, back, *, sleepy=False):
     base = coats[coat][-1]
     striped = coat in ('Ginger', 'Gray tabby')
     head_marks, body_marks = markings(coat, style, back)
@@ -147,7 +147,7 @@ def straight_view(coat, left, right, tail, style, sitting, back):
         dst = dst.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
     elif not back:
         raised_tail(dst, choice)
-    head = straight_head(base, striped, head_marks, left, right, back)
+    head = straight_head(base, striped, head_marks, left, right, back, sleepy=sleepy)
     # Place the shoulders in front of the nape only in the rear standing view.
     if back and not sitting:
         dst.alpha_composite(head, (0, 8))

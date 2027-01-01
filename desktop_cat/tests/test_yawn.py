@@ -9,6 +9,16 @@ from desktop_cat.rendering.yawn import yawn
 
 
 class YawnTests(unittest.TestCase):
+    def test_ear_flick_during_recovery(self):
+        for coat in coats:
+            idle = render(coat=coat, pose="Sitting", facing="Front")
+            for i, offset in enumerate((0, 1, 0, -2, -3, -2, 0, 2, 0)):
+                frame = yawn(i, coat=coat)
+                for x in (22, 52):
+                    ear = frame.crop((x, 4+offset, x+23, 19+offset))
+                    moved = ear != idle.crop((x, 4, x+23, 19))
+                    self.assertEqual(moved, x == 52 and i in (5, 6, 7))
+
     def test_seated_yawn(self):
         for coat in coats:
             for style in (1, 2):
